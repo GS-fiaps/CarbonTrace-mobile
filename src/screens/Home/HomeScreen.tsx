@@ -24,7 +24,7 @@ import {
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
 // ─── tipos locais ────────────────────────────
-type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
+type IoniconName = typeof Ionicons.glyphMap;
 
 interface StatCardProps {
   icon: IoniconName;
@@ -56,11 +56,11 @@ interface AcaoRapida {
 }
 
 // ─── dados mock ──────────────────────────────
-const MOCK_STATS = [
-  { icon: 'warning-outline'  as IoniconName, label: 'Alertas Críticos', value: 4,  accentColor: colors.danger },
-  { icon: 'location-outline' as IoniconName, label: 'Ocorrências',      value: 17, accentColor: colors.warning },
-  { icon: 'map-outline'      as IoniconName, label: 'Regiões',          value: 8,  accentColor: colors.primary },
-  { icon: 'analytics-outline'as IoniconName, label: 'Análises',         value: 32, accentColor: colors.primaryLight },
+const MOCK_STATS: { icon: IoniconName; label: string; value: number; accentColor: string }[] = [
+  { icon: 'warning-outline',   label: 'Alertas Críticos', value: 4,  accentColor: colors.danger },
+  { icon: 'location-outline',  label: 'Ocorrências',      value: 17, accentColor: colors.warning },
+  { icon: 'map-outline',       label: 'Regiões',          value: 8,  accentColor: colors.primary },
+  { icon: 'analytics-outline', label: 'Análises',         value: 32, accentColor: colors.primaryLight },
 ];
 
 const MOCK_ALERTAS: AlertaItem[] = [
@@ -242,8 +242,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-
-  /* ── Banner ── */
   banner: {
     backgroundColor: colors.primary,
     paddingTop: space.xxl,
@@ -319,8 +317,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.success,
     ...shadows.sm,
   },
-
-  /* ── Stats ── */
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -355,8 +351,6 @@ const styles = StyleSheet.create({
     fontWeight: typography.caption.fontWeight,
     color: colors.textSecondary,
   },
-
-  /* ── Section header ── */
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -375,8 +369,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.primaryLight,
   },
-
-  /* ── Lista genérica ── */
   listGroup: {
     paddingHorizontal: layout.screenPaddingH,
     rowGap: space.sm,
@@ -386,8 +378,6 @@ const styles = StyleSheet.create({
     rowGap: space.sm,
     marginBottom: space.xl,
   },
-
-  /* ── Alerta card ── */
   alertaCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
@@ -435,8 +425,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 0.5,
   },
-
-  /* ── Ações rápidas ── */
   acoesGrid: {
     flexDirection: 'row',
     paddingHorizontal: layout.screenPaddingH,
@@ -461,8 +449,6 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     textAlign: 'center',
   },
-
-  /* ── Ocorrência card ── */
   ocorrenciaCard: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,

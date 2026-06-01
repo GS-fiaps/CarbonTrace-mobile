@@ -14,13 +14,12 @@ export default function AppFooter() {
 
 const styles = StyleSheet.create({
   footer: {
-    backgroundColor: colors.surface,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingBottom: space.lg,
-    paddingTop: space.sm,
-  },
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  paddingBottom: space.lg,
+  paddingTop: space.sm,
+},
   footerText: {
     fontSize: typography.caption.fontSize,
     fontWeight: typography.caption.fontWeight,

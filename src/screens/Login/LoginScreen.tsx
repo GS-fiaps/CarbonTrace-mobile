@@ -159,6 +159,7 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
+    justifyContent: 'space-between',
   },
 
   /* ── Cabeçalho ── */
@@ -194,14 +195,13 @@ const styles = StyleSheet.create({
 
   /* ── Card ── */
   card: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius['3xl'],
-    borderTopRightRadius: radius['3xl'],
-    flex: 1,
-    paddingHorizontal: space.lg + space.sm,
-    paddingTop: space.xl,
-    paddingBottom: space.lg,
-    ...shadows.xl,
+  backgroundColor: colors.surface,
+  borderTopLeftRadius: radius['3xl'],
+  borderTopRightRadius: radius['3xl'],
+  paddingHorizontal: space.lg + space.sm,
+  paddingTop: space.xl,
+  paddingBottom: space.lg,
+  ...shadows.xl,
   },
   cardTitle: {
     fontSize: typography.h2.fontSize,

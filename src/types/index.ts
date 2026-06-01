@@ -1,0 +1,1 @@
+//Arquivo para definir os tipos de dados usados no projeto

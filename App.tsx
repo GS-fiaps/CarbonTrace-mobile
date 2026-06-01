@@ -4,11 +4,13 @@ import { StatusBar } from 'expo-status-bar';
 import CadastroScreen from './src/screens/Cadastro/CadastroScreen';
 import HomeScreen from './src/screens/Home/HomeScreen';
 import LoginScreen from './src/screens/Login/LoginScreen';
+import AlertasScreen from './src/screens/Alertas/AlertasScreen';
 
 export type RootStackParamList = {
   Login:    undefined;
   Cadastro: undefined;
   Home:     undefined;
+  Alertas:  undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -24,6 +26,7 @@ export default function App() {
         <Stack.Screen name="Login"    component={LoginScreen} />
         <Stack.Screen name="Cadastro" component={CadastroScreen} />
         <Stack.Screen name="Home"     component={HomeScreen} />
+        <Stack.Screen name="Alertas"  component={AlertasScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -22,10 +22,9 @@ import {
 } from '../../theme/themes';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
+type IoniconName = keyof typeof Ionicons.glyphMap;
 
 // ─── tipos locais ────────────────────────────
-type IoniconName = typeof Ionicons.glyphMap;
-
 interface StatCardProps {
   icon: IoniconName;
   label: string;
@@ -53,6 +52,7 @@ interface AcaoRapida {
   icon: IoniconName;
   label: string;
   bg: string;
+  rota?: keyof RootStackParamList;
 }
 
 // ─── dados mock ──────────────────────────────
@@ -75,10 +75,10 @@ const MOCK_OCORRENCIAS: OcorrenciaItem[] = [
 ];
 
 const ACOES: AcaoRapida[] = [
-  { icon: 'add-circle-outline',    label: 'Nova\nOcorrência', bg: colors.primary },
-  { icon: 'notifications-outline', label: 'Ver\nAlertas',     bg: colors.primaryLight },
-  { icon: 'map-outline',           label: 'Regiões',          bg: colors.accent },
-  { icon: 'analytics-outline',     label: 'Análises',         bg: colors.primaryDark },
+  { icon: 'add-circle-outline',    label: 'Nova\nOcorrência', bg: colors.primary,      rota: undefined },
+  { icon: 'notifications-outline', label: 'Ver\nAlertas',     bg: colors.primaryLight, rota: 'Alertas' },
+  { icon: 'map-outline',           label: 'Regiões',          bg: colors.accent,       rota: undefined },
+  { icon: 'analytics-outline',     label: 'Análises',         bg: colors.primaryDark,  rota: undefined },
 ];
 
 // ─── componentes internos ────────────────────
@@ -103,12 +103,20 @@ function NivelDot({ nivel }: { nivel: string }) {
   return <View style={[styles.nivelDot, { backgroundColor: cor }]} />;
 }
 
-function SectionHeader({ title, actionLabel }: { title: string; actionLabel?: string }) {
+function SectionHeader({
+  title,
+  actionLabel,
+  onAction,
+}: {
+  title: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}) {
   return (
     <View style={styles.sectionHeader}>
       <Text style={styles.sectionTitle}>{title}</Text>
       {actionLabel && (
-        <TouchableOpacity>
+        <TouchableOpacity onPress={onAction}>
           <Text style={styles.sectionAction}>{actionLabel}</Text>
         </TouchableOpacity>
       )}
@@ -159,11 +167,20 @@ export default function HomeScreen({ navigation }: Props) {
         </View>
 
         {/* ── Alertas recentes ── */}
-        <SectionHeader title="Alertas Recentes" actionLabel="Ver todos" />
+        <SectionHeader
+          title="Alertas Recentes"
+          actionLabel="Ver todos"
+          onAction={() => navigation.navigate('Alertas')}
+        />
 
         <View style={styles.listGroup}>
           {MOCK_ALERTAS.map((a) => (
-            <TouchableOpacity key={a.id} style={styles.alertaCard} activeOpacity={0.8}>
+            <TouchableOpacity
+              key={a.id}
+              style={styles.alertaCard}
+              activeOpacity={0.8}
+              onPress={() => navigation.navigate('Alertas')}
+            >
               <NivelDot nivel={a.nivel} />
               <View style={styles.alertaContent}>
                 <Text style={styles.alertaDescricao} numberOfLines={1}>
@@ -196,7 +213,14 @@ export default function HomeScreen({ navigation }: Props) {
 
         <View style={styles.acoesGrid}>
           {ACOES.map((a) => (
-            <TouchableOpacity key={a.label} style={styles.acaoBtn} activeOpacity={0.8}>
+            <TouchableOpacity
+              key={a.label}
+              style={styles.acaoBtn}
+              activeOpacity={0.8}
+              onPress={() => {
+                if (a.rota) navigation.navigate(a.rota);
+              }}
+            >
               <View style={[styles.acaoIconWrap, { backgroundColor: a.bg }]}>
                 <Ionicons name={a.icon} size={24} color={colors.textOnDark} />
               </View>

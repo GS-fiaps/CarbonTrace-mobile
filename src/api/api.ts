@@ -17,7 +17,7 @@ import {
 //  BASE URL
 //  URL DO DEPLOY carbontrace-api-production.up.railway.app -> Lembrar de IMPLEMENTAR depois
 // ─────────────────────────────────────────────
-const BASE_URL = 'http://10.0.2.2:8080'; 
+const BASE_URL = 'https://carbontrace-api-production.up.railway.app';
 
 // ─────────────────────────────────────────────
 //  HELPER — extrai lista do wrapper HATEOAS
@@ -135,6 +135,15 @@ export const usuarioService = {
 
   buscarPorId: async (id: number): Promise<UsuarioResponse> => {
     return get<UsuarioResponse>(`/usuarios/${id}`);
+  },
+
+  cadastrar: async (body: {    
+    nome: string;
+    email: string;
+    senha: string;
+    tipoUsuario: string;
+  }): Promise<UsuarioResponse> => {
+    return post<typeof body, UsuarioResponse>('/usuarios', body);
   },
 };
 

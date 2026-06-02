@@ -3,6 +3,8 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
 import {
+  ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -12,9 +14,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-
 import type { RootStackParamList } from '../../../App';
-import AppFooter from '../../components/footer/Footer';
+import Footer from '../../components/footer/Footer';
+import { usuarioService } from '../../api/api';
 import {
   colors,
   layout,
@@ -26,13 +28,60 @@ import {
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Cadastro'>;
 
+// ─── tipos de usuário disponíveis ────────────
+type TipoUsuario = 'ADMIN' | 'ANALISTA' | 'FISCAL';
+
+const TIPOS_USUARIO: TipoUsuario[] = ['ANALISTA', 'FISCAL', 'ADMIN'];
+
 export default function CadastroScreen({ navigation }: Props) {
-  const [nome, setNome]                       = useState('');
-  const [email, setEmail]                     = useState('');
-  const [senha, setSenha]                     = useState('');
-  const [confirmarSenha, setConfirmarSenha]   = useState('');
-  const [senhaVisivel, setSenhaVisivel]       = useState(false);
+  const [nome, setNome]                         = useState('');
+  const [email, setEmail]                       = useState('');
+  const [senha, setSenha]                       = useState('');
+  const [confirmarSenha, setConfirmarSenha]     = useState('');
+  const [tipoUsuario, setTipoUsuario]           = useState<TipoUsuario>('ANALISTA');
+  const [senhaVisivel, setSenhaVisivel]         = useState(false);
   const [confirmarVisivel, setConfirmarVisivel] = useState(false);
+  const [mostrarTipos, setMostrarTipos]         = useState(false);
+  const [loading, setLoading]                   = useState(false);
+
+  const formularioValido =
+    nome.trim().length > 0 &&
+    email.trim().length > 0 &&
+    senha.length >= 6 &&
+    senha === confirmarSenha;
+
+  async function handleCadastrar() {
+    if (!formularioValido) return;
+
+    if (!email.includes('@')) {
+      Alert.alert('Atenção', 'Digite um e-mail válido.');
+      return;
+    }
+
+    if (senha !== confirmarSenha) {
+      Alert.alert('Atenção', 'As senhas não coincidem.');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await usuarioService.cadastrar({
+        nome:        nome.trim(),
+        email:       email.trim().toLowerCase(),
+        senha:       senha,
+        tipoUsuario: tipoUsuario,
+      });
+      Alert.alert(
+        'Sucesso',
+        'Conta criada com sucesso! Faça login para continuar.',
+        [{ text: 'OK', onPress: () => navigation.navigate('Login') }]
+      );
+    } catch (e) {
+      Alert.alert('Erro', 'Não foi possível criar a conta. Tente novamente.');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <KeyboardAvoidingView
@@ -90,6 +139,7 @@ export default function CadastroScreen({ navigation }: Props) {
                 placeholderTextColor={colors.textMuted}
                 autoCapitalize="words"
                 autoCorrect={false}
+                editable={!loading}
               />
             </View>
           </View>
@@ -113,8 +163,62 @@ export default function CadastroScreen({ navigation }: Props) {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
+                editable={!loading}
               />
             </View>
+          </View>
+
+          {/* Tipo de usuário */}
+          <View style={styles.fieldGroup}>
+            <Text style={styles.label}>Tipo de usuário</Text>
+            <TouchableOpacity
+              style={styles.inputRow}
+              onPress={() => setMostrarTipos(!mostrarTipos)}
+              activeOpacity={0.8}
+            >
+              <Ionicons
+                name="shield-outline"
+                size={layout.iconSizeMd}
+                color={colors.textSecondary}
+                style={styles.inputIcon}
+              />
+              <Text style={[styles.selectText, { color: colors.textPrimary }]}>
+                {tipoUsuario}
+              </Text>
+              <Ionicons
+                name={mostrarTipos ? 'chevron-up' : 'chevron-down'}
+                size={18}
+                color={colors.textSecondary}
+              />
+            </TouchableOpacity>
+
+            {mostrarTipos && (
+              <View style={styles.dropdown}>
+                {TIPOS_USUARIO.map((tipo) => (
+                  <TouchableOpacity
+                    key={tipo}
+                    style={[
+                      styles.dropdownItem,
+                      tipoUsuario === tipo && styles.dropdownItemAtivo,
+                    ]}
+                    onPress={() => {
+                      setTipoUsuario(tipo);
+                      setMostrarTipos(false);
+                    }}
+                  >
+                    <Text style={[
+                      styles.dropdownItemText,
+                      tipoUsuario === tipo && styles.dropdownItemTextAtivo,
+                    ]}>
+                      {tipo}
+                    </Text>
+                    {tipoUsuario === tipo && (
+                      <Ionicons name="checkmark" size={16} color={colors.primary} />
+                    )}
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
           </View>
 
           {/* Senha */}
@@ -131,9 +235,10 @@ export default function CadastroScreen({ navigation }: Props) {
                 style={[styles.input, styles.inputFlex]}
                 value={senha}
                 onChangeText={setSenha}
-                placeholder="••••••••"
+                placeholder="Mínimo 6 caracteres"
                 placeholderTextColor={colors.textMuted}
                 secureTextEntry={!senhaVisivel}
+                editable={!loading}
               />
               <TouchableOpacity
                 onPress={() => setSenhaVisivel(v => !v)}
@@ -147,12 +252,18 @@ export default function CadastroScreen({ navigation }: Props) {
                 />
               </TouchableOpacity>
             </View>
+            {senha.length > 0 && senha.length < 6 && (
+              <Text style={styles.erroText}>A senha deve ter no mínimo 6 caracteres.</Text>
+            )}
           </View>
 
           {/* Confirmar senha */}
           <View style={styles.fieldGroup}>
             <Text style={styles.label}>Confirmar senha</Text>
-            <View style={styles.inputRow}>
+            <View style={[
+              styles.inputRow,
+              confirmarSenha.length > 0 && senha !== confirmarSenha && styles.inputRowErro,
+            ]}>
               <Ionicons
                 name="shield-checkmark-outline"
                 size={layout.iconSizeMd}
@@ -163,9 +274,10 @@ export default function CadastroScreen({ navigation }: Props) {
                 style={[styles.input, styles.inputFlex]}
                 value={confirmarSenha}
                 onChangeText={setConfirmarSenha}
-                placeholder="••••••••"
+                placeholder="Repita a senha"
                 placeholderTextColor={colors.textMuted}
                 secureTextEntry={!confirmarVisivel}
+                editable={!loading}
               />
               <TouchableOpacity
                 onPress={() => setConfirmarVisivel(v => !v)}
@@ -179,21 +291,29 @@ export default function CadastroScreen({ navigation }: Props) {
                 />
               </TouchableOpacity>
             </View>
+            {confirmarSenha.length > 0 && senha !== confirmarSenha && (
+              <Text style={styles.erroText}>As senhas não coincidem.</Text>
+            )}
           </View>
 
           {/* Botão Cadastrar */}
           <TouchableOpacity
-            style={styles.btnCadastrar}
+            style={[
+              styles.btnCadastrar,
+              (!formularioValido || loading) && styles.btnDesabilitado,
+            ]}
             activeOpacity={0.85}
-            onPress={() => navigation.navigate('Home')}
+            onPress={handleCadastrar}
+            disabled={!formularioValido || loading}
           >
-            <Text style={styles.btnCadastrarText}>Criar conta</Text>
-            <Ionicons
-              name="checkmark-circle-outline"
-              size={20}
-              color={colors.textOnDark}
-              style={styles.btnIcon}
-            />
+            {loading ? (
+              <ActivityIndicator size="small" color={colors.textOnDark} />
+            ) : (
+              <>
+                <Ionicons name="checkmark-circle-outline" size={20} color={colors.textOnDark} />
+                <Text style={styles.btnCadastrarText}>Criar conta</Text>
+              </>
+            )}
           </TouchableOpacity>
 
           {/* Divider */}
@@ -208,13 +328,13 @@ export default function CadastroScreen({ navigation }: Props) {
             style={styles.btnLogin}
             activeOpacity={0.85}
             onPress={() => navigation.goBack()}
+            disabled={loading}
           >
             <Text style={styles.btnLoginText}>Já tenho uma conta</Text>
           </TouchableOpacity>
         </View>
 
-        {/* ── Rodapé ── */}
-        <AppFooter />
+        <Footer />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -228,8 +348,6 @@ const styles = StyleSheet.create({
   scroll: {
     flexGrow: 1,
   },
-
-  /* ── Cabeçalho ── */
   header: {
     alignItems: 'center',
     paddingTop: space.xxl,
@@ -269,13 +387,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: space.sm,
   },
-
-  /* ── Card ── */
   card: {
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius['3xl'],
     borderTopRightRadius: radius['3xl'],
-    flex: 1,
     paddingHorizontal: space.lg + space.sm,
     paddingTop: space.xl,
     paddingBottom: space.lg,
@@ -293,8 +408,6 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginBottom: space.lg,
   },
-
-  /* ── Campos ── */
   fieldGroup: {
     marginBottom: space.md,
   },
@@ -314,6 +427,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm + space.xs,
     height: layout.inputHeight,
   },
+  inputRowErro: {
+    borderColor: colors.danger,
+  },
   inputIcon: {
     marginRight: space.sm,
   },
@@ -329,8 +445,46 @@ const styles = StyleSheet.create({
   eyeBtn: {
     padding: space.xs,
   },
-
-  /* ── Botão Cadastrar ── */
+  selectText: {
+    flex: 1,
+    fontSize: typography.body.fontSize,
+    fontWeight: typography.body.fontWeight,
+  },
+  erroText: {
+    fontSize: typography.caption.fontSize,
+    fontWeight: typography.caption.fontWeight,
+    color: colors.danger,
+    marginTop: 4,
+  },
+  dropdown: {
+    backgroundColor: colors.surface,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    marginTop: space.xs,
+    ...shadows.md,
+  },
+  dropdownItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm + 2,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  dropdownItemAtivo: {
+    backgroundColor: colors.background,
+  },
+  dropdownItemText: {
+    fontSize: typography.body.fontSize,
+    fontWeight: typography.body.fontWeight,
+    color: colors.textPrimary,
+  },
+  dropdownItemTextAtivo: {
+    fontWeight: '700',
+    color: colors.primary,
+  },
   btnCadastrar: {
     backgroundColor: colors.primary,
     borderRadius: radius.lg,
@@ -338,20 +492,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    columnGap: space.sm,
     ...shadows.primary,
+  },
+  btnDesabilitado: {
+    backgroundColor: colors.border,
+    ...shadows.none,
   },
   btnCadastrarText: {
     fontSize: typography.buttonLg.fontSize,
     fontWeight: typography.buttonLg.fontWeight,
     color: colors.textOnDark,
     letterSpacing: 0.5,
-    marginRight: space.sm,
   },
-  btnIcon: {
-    marginLeft: space.xs,
-  },
-
-  /* ── Divider ── */
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -368,8 +521,6 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     marginHorizontal: space.sm,
   },
-
-  /* ── Botão Login ── */
   btnLogin: {
     borderWidth: 1.5,
     borderColor: colors.primary,

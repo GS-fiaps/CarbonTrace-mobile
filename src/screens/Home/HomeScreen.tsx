@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,6 +12,8 @@ import {
 } from 'react-native';
 import type { RootStackParamList } from '../../../App';
 import Footer from '../../components/footer/Footer';
+import { alertaService, ocorrenciaService, regiaoService } from '../../api/api';
+import { AlertaResponse, OcorrenciaResponse, RegiaoResponse } from '../../types/index';
 import {
   colors,
   layout,
@@ -24,6 +27,22 @@ import {
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 type IoniconName = keyof typeof Ionicons.glyphMap;
 
+// ─── helpers ─────────────────────────────────
+function formatarData(data: string): string {
+  if (!data) return '—';
+  const [ano, mes, dia] = data.split('-');
+  return `${dia}/${mes}/${ano}`;
+}
+
+function dataAtual(): string {
+  return new Date().toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
 // ─── tipos locais ────────────────────────────
 interface StatCardProps {
   icon: IoniconName;
@@ -33,46 +52,12 @@ interface StatCardProps {
   onPress?: () => void;
 }
 
-interface AlertaItem {
-  id: number;
-  descricao: string;
-  nivel: string;
-  regiao: string;
-  data: string;
-}
-
-interface OcorrenciaItem {
-  id: number;
-  descricao: string;
-  regiao: string;
-  data: string;
-}
-
 interface AcaoRapida {
   icon: IoniconName;
   label: string;
   bg: string;
   rota?: keyof RootStackParamList;
 }
-
-// ─── dados mock ──────────────────────────────
-const MOCK_STATS: { icon: IoniconName; label: string; value: number; accentColor: string }[] = [
-  { icon: 'warning-outline',   label: 'Alertas Críticos', value: 4,  accentColor: colors.danger },
-  { icon: 'location-outline',  label: 'Ocorrências',      value: 17, accentColor: colors.warning },
-  { icon: 'map-outline',       label: 'Regiões',          value: 8,  accentColor: colors.primary },
-  { icon: 'analytics-outline', label: 'Análises',         value: 32, accentColor: colors.primaryLight },
-];
-
-const MOCK_ALERTAS: AlertaItem[] = [
-  { id: 1, descricao: 'Desmatamento acima de 40% detectado',   nivel: 'CRITICO', regiao: 'Pará Norte',      data: '01/06/2026' },
-  { id: 2, descricao: 'Queimada em área de preservação',       nivel: 'ALTO',    regiao: 'Mato Grosso Sul', data: '31/05/2026' },
-  { id: 3, descricao: 'Variação anormal de cobertura vegetal', nivel: 'MEDIO',   regiao: 'Amazonas Leste',  data: '30/05/2026' },
-];
-
-const MOCK_OCORRENCIAS: OcorrenciaItem[] = [
-  { id: 1, descricao: 'Corte irregular de árvores nativas',  regiao: 'Pará Norte',   data: '01/06/2026' },
-  { id: 2, descricao: 'Estrada não autorizada identificada', regiao: 'Rondônia Sul', data: '31/05/2026' },
-];
 
 const ACOES: AcaoRapida[] = [
   { icon: 'add-circle-outline',    label: 'Nova\nOcorrência', bg: colors.primary,      rota: 'NovaOcorrencia' },
@@ -126,6 +111,45 @@ function SectionHeader({
 
 // ─── tela principal ──────────────────────────
 export default function HomeScreen({ navigation }: Props) {
+  const [alertas, setAlertas]         = useState<AlertaResponse[]>([]);
+  const [ocorrencias, setOcorrencias] = useState<OcorrenciaResponse[]>([]);
+  const [regioes, setRegioes]         = useState<RegiaoResponse[]>([]);
+  const [loading, setLoading]         = useState(true);
+
+  useEffect(() => {
+    async function carregar() {
+      try {
+        const [dadosAlertas, dadosOcorrencias, dadosRegioes] = await Promise.all([
+          alertaService.listarTodos(),
+          ocorrenciaService.listarTodos(),
+          regiaoService.listarTodos(),
+        ]);
+        setAlertas(dadosAlertas);
+        setOcorrencias(dadosOcorrencias);
+        setRegioes(dadosRegioes);
+      } catch (e) {
+        // silencioso — mostra dados vazios
+      } finally {
+        setLoading(false);
+      }
+    }
+    carregar();
+  }, []);
+
+  const alertasCriticos = alertas.filter(
+    (a) => a.nivelCriticidade === 'CRITICO' || a.nivelCriticidade === 'ALTO'
+  ).length;
+
+  const STATS: { icon: IoniconName; label: string; value: number; accentColor: string }[] = [
+    { icon: 'warning-outline',   label: 'Alertas Críticos', value: alertasCriticos,    accentColor: colors.danger },
+    { icon: 'location-outline',  label: 'Ocorrências',      value: ocorrencias.length, accentColor: colors.warning },
+    { icon: 'map-outline',       label: 'Regiões',          value: regioes.length,     accentColor: colors.primary },
+    { icon: 'analytics-outline', label: 'Alertas Total',    value: alertas.length,     accentColor: colors.primaryLight },
+  ];
+
+  const alertasRecentes  = alertas.slice(0, 3);
+  const ocorrenciasRecentes = ocorrencias.slice(0, 2);
+
   return (
     <View style={styles.root}>
       <StatusBar style="light" />
@@ -137,7 +161,7 @@ export default function HomeScreen({ navigation }: Props) {
           <View style={styles.bannerTop}>
             <View>
               <Text style={styles.bannerGreeting}>Olá, Analista</Text>
-              <Text style={styles.bannerDate}>Domingo, 1 de junho de 2026</Text>
+              <Text style={styles.bannerDate}>{dataAtual()}</Text>
             </View>
             <TouchableOpacity style={styles.avatarBtn}>
               <Ionicons name="person-circle-outline" size={40} color={colors.textOnDark} />
@@ -152,7 +176,9 @@ export default function HomeScreen({ navigation }: Props) {
               </View>
               <View>
                 <Text style={styles.highlightLabel}>Monitoramento ativo</Text>
-                <Text style={styles.highlightValue}>8 regiões via satélite</Text>
+                <Text style={styles.highlightValue}>
+                  {loading ? '...' : `${regioes.length} regiões via satélite`}
+                </Text>
               </View>
             </View>
             <View style={styles.activeDot} />
@@ -160,11 +186,17 @@ export default function HomeScreen({ navigation }: Props) {
         </View>
 
         {/* ── Grade de estatísticas ── */}
-        <View style={styles.statsGrid}>
-          {MOCK_STATS.map((s) => (
-            <StatCard key={s.label} {...s} />
-          ))}
-        </View>
+        {loading ? (
+          <View style={styles.statsLoading}>
+            <ActivityIndicator size="small" color={colors.primary} />
+          </View>
+        ) : (
+          <View style={styles.statsGrid}>
+            {STATS.map((s) => (
+              <StatCard key={s.label} {...s} />
+            ))}
+          </View>
+        )}
 
         {/* ── Alertas recentes ── */}
         <SectionHeader
@@ -173,40 +205,50 @@ export default function HomeScreen({ navigation }: Props) {
           onAction={() => navigation.navigate('Alertas')}
         />
 
-        <View style={styles.listGroup}>
-          {MOCK_ALERTAS.map((a) => (
-            <TouchableOpacity
-              key={a.id}
-              style={styles.alertaCard}
-              activeOpacity={0.8}
-              onPress={() => navigation.navigate('Alertas')}
-            >
-              <NivelDot nivel={a.nivel} />
-              <View style={styles.alertaContent}>
-                <Text style={styles.alertaDescricao} numberOfLines={1}>
-                  {a.descricao}
-                </Text>
-                <View style={styles.alertaMeta}>
-                  <Ionicons name="map-outline" size={12} color={colors.textMuted} />
-                  <Text style={styles.alertaMetaText}> {a.regiao}</Text>
-                  <Text style={styles.alertaMetaDivider}> · </Text>
-                  <Text style={styles.alertaMetaText}>{a.data}</Text>
+        {loading ? (
+          <View style={styles.listLoading}>
+            <ActivityIndicator size="small" color={colors.primary} />
+          </View>
+        ) : alertasRecentes.length === 0 ? (
+          <View style={styles.emptyInline}>
+            <Text style={styles.emptyInlineText}>Nenhum alerta registrado.</Text>
+          </View>
+        ) : (
+          <View style={styles.listGroup}>
+            {alertasRecentes.map((a) => (
+              <TouchableOpacity
+                key={a.idAlerta}
+                style={styles.alertaCard}
+                activeOpacity={0.8}
+                onPress={() => navigation.navigate('Alertas')}
+              >
+                <NivelDot nivel={a.nivelCriticidade} />
+                <View style={styles.alertaContent}>
+                  <Text style={styles.alertaDescricao} numberOfLines={1}>
+                    {a.descricao}
+                  </Text>
+                  <View style={styles.alertaMeta}>
+                    <Ionicons name="calendar-outline" size={12} color={colors.textMuted} />
+                    <Text style={styles.alertaMetaText}> {formatarData(a.dataEmissao)}</Text>
+                    <Text style={styles.alertaMetaDivider}> · </Text>
+                    <Text style={styles.alertaMetaText}>{a.statusAlerta}</Text>
+                  </View>
                 </View>
-              </View>
-              <View style={[
-                styles.nivelBadge,
-                { backgroundColor: (nivelColorMap[a.nivel] ?? colors.textMuted) + '22' }
-              ]}>
-                <Text style={[
-                  styles.nivelBadgeText,
-                  { color: nivelColorMap[a.nivel] ?? colors.textMuted }
+                <View style={[
+                  styles.nivelBadge,
+                  { backgroundColor: (nivelColorMap[a.nivelCriticidade] ?? colors.textMuted) + '22' },
                 ]}>
-                  {a.nivel}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          ))}
-        </View>
+                  <Text style={[
+                    styles.nivelBadgeText,
+                    { color: nivelColorMap[a.nivelCriticidade] ?? colors.textMuted },
+                  ]}>
+                    {a.nivelCriticidade}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
 
         {/* ── Ações rápidas ── */}
         <SectionHeader title="Ações Rápidas" />
@@ -229,39 +271,50 @@ export default function HomeScreen({ navigation }: Props) {
           ))}
         </View>
 
-       {/* ── Ocorrências recentes ── */}
+        {/* ── Ocorrências recentes ── */}
         <SectionHeader
           title="Ocorrências Recentes"
           actionLabel="Ver todas"
           onAction={() => navigation.navigate('Ocorrencias')}
         />
 
-        <View style={styles.listGroupBottom}>
-          {MOCK_OCORRENCIAS.map((o) => (
-            <TouchableOpacity
-              key={o.id}
-              style={styles.ocorrenciaCard}
-              activeOpacity={0.8}
-              onPress={() => navigation.navigate('Ocorrencias')}
-            >
-              <View style={styles.ocorrenciaIconWrap}>
-                <Ionicons name="location-outline" size={20} color={colors.primary} />
-              </View>
-              <View style={styles.ocorrenciaContent}>
-                <Text style={styles.ocorrenciaDescricao} numberOfLines={1}>
-                  {o.descricao}
-                </Text>
-                <View style={styles.alertaMeta}>
-                  <Ionicons name="map-outline" size={12} color={colors.textMuted} />
-                  <Text style={styles.alertaMetaText}> {o.regiao}</Text>
-                  <Text style={styles.alertaMetaDivider}> · </Text>
-                  <Text style={styles.alertaMetaText}>{o.data}</Text>
+        {loading ? (
+          <View style={styles.listLoading}>
+            <ActivityIndicator size="small" color={colors.warning} />
+          </View>
+        ) : ocorrenciasRecentes.length === 0 ? (
+          <View style={styles.emptyInline}>
+            <Text style={styles.emptyInlineText}>Nenhuma ocorrência registrada.</Text>
+          </View>
+        ) : (
+          <View style={styles.listGroupBottom}>
+            {ocorrenciasRecentes.map((o) => (
+              <TouchableOpacity
+                key={o.idOcorrencia}
+                style={styles.ocorrenciaCard}
+                activeOpacity={0.8}
+                onPress={() => navigation.navigate('Ocorrencias')}
+              >
+                <View style={styles.ocorrenciaIconWrap}>
+                  <Ionicons name="location-outline" size={20} color={colors.primary} />
                 </View>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-            </TouchableOpacity>
-          ))}
-        </View>
+                <View style={styles.ocorrenciaContent}>
+                  <Text style={styles.ocorrenciaDescricao} numberOfLines={1}>
+                    {o.descricao}
+                  </Text>
+                  <View style={styles.alertaMeta}>
+                    <Ionicons name="map-outline" size={12} color={colors.textMuted} />
+                    <Text style={styles.alertaMetaText}> {o.regiaoNome}</Text>
+                    <Text style={styles.alertaMetaDivider}> · </Text>
+                    <Text style={styles.alertaMetaText}>{formatarData(o.dataOcorrencia)}</Text>
+                  </View>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+
         <Footer />
       </ScrollView>
     </View>
@@ -349,6 +402,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.success,
     ...shadows.sm,
   },
+  statsLoading: {
+    paddingVertical: space.xl,
+    alignItems: 'center',
+  },
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -400,6 +457,19 @@ const styles = StyleSheet.create({
     fontSize: typography.bodySmall.fontSize,
     fontWeight: '600',
     color: colors.primaryLight,
+  },
+  listLoading: {
+    paddingVertical: space.lg,
+    alignItems: 'center',
+  },
+  emptyInline: {
+    paddingHorizontal: layout.screenPaddingH,
+    paddingVertical: space.md,
+  },
+  emptyInlineText: {
+    fontSize: typography.bodySmall.fontSize,
+    fontWeight: typography.bodySmall.fontWeight,
+    color: colors.textMuted,
   },
   listGroup: {
     paddingHorizontal: layout.screenPaddingH,

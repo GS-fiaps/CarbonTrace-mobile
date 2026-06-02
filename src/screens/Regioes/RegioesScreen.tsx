@@ -59,9 +59,9 @@ function FiltroChip({
   );
 }
 
-function RegiaoCard({ item }: { item: RegiaoResponse }) {
+function RegiaoCard({ item, onPress }: { item: RegiaoResponse; onPress: () => void }) {
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.8}>
+     <TouchableOpacity style={styles.card} activeOpacity={0.8} onPress={onPress}>
       <View style={styles.cardIconWrap}>
         <Ionicons name="map" size={24} color={colors.primary} />
       </View>
@@ -233,7 +233,10 @@ export default function RegioesScreen({ navigation }: Props) {
         <FlatList
           data={regioesFiltradas}
           keyExtractor={(item) => String(item.idRegiao)}
-          renderItem={({ item }) => <RegiaoCard item={item} />}
+
+          renderItem={({ item }) => (<RegiaoCard item={item} 
+          onPress={() => navigation.navigate('RegiaoDetalhe', { idRegiao: item.idRegiao })}/>)}
+          
           contentContainerStyle={styles.lista}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={<Footer />}

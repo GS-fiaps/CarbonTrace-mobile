@@ -145,6 +145,18 @@ export const usuarioService = {
   }): Promise<UsuarioResponse> => {
     return post<typeof body, UsuarioResponse>('/usuarios', body);
   },
+
+   atualizar: async (
+    id: number,
+    body: {
+      nome: string;
+      email: string;
+      senha: string;
+      tipoUsuario: string;
+    }
+  ): Promise<UsuarioResponse> => {
+    return put<typeof body, UsuarioResponse>(`/usuarios/${id}`, body);
+  },
 };
 
 // ─────────────────────────────────────────────

@@ -187,7 +187,19 @@ export default function PerfilScreen({ navigation, route }: Props) {
               <Text style={styles.infoValor}>2TDSPG</Text>
             </View>
           </View>
+            {/* ── Botão editar ── */}
+            <TouchableOpacity
+            style={styles.btnEditar}
+            onPress={() => navigation.navigate('EditarPerfil', { usuario })}
+            activeOpacity={0.85}
+            >
+            <Ionicons name="create-outline" size={20} color={colors.textOnDark} />
+            <Text style={styles.btnEditarText}>Editar perfil</Text>
+            </TouchableOpacity>
         </View>
+
+
+        
 
         {/* ── Botão logout ── */}
         <View style={styles.logoutWrap}>
@@ -308,6 +320,25 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.textPrimary,
   },
+
+  /* ── Editar ── */
+  btnEditar: {
+  backgroundColor: colors.primary,
+  borderRadius: radius.lg,
+  height: layout.buttonHeightLg,
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  columnGap: space.sm,
+  marginBottom: space.sm,
+  ...shadows.primary,
+  },
+  btnEditarText: {
+    fontSize: typography.button.fontSize,
+    fontWeight: '700',
+    color: colors.textOnDark,
+  },
+
 
   /* ── Logout ── */
   logoutWrap: {

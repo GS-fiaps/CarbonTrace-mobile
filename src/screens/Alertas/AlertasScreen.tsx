@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   ScrollView,
   StyleSheet,
@@ -12,6 +13,8 @@ import {
 } from 'react-native';
 import type { RootStackParamList } from '../../../App';
 import Footer from '../../components/footer/Footer';
+import { alertaService } from '../../api/api';
+import { AlertaResponse, NivelCriticidade } from '../../types/index';
 import {
   colors,
   layout,
@@ -24,85 +27,8 @@ import {
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Alertas'>;
 
-// ─── tipos ───────────────────────────────────
-type NivelFiltro = 'TODOS' | 'BAIXO' | 'MEDIO' | 'ALTO' | 'CRITICO';
-
-interface AlertaItem {
-  id: number;
-  descricao: string;
-  nivel: NivelFiltro;
-  regiao: string;
-  data: string;
-  areaKm2: number;
-  statusAlerta: string;
-}
-
-// ─── mock ─────────────────────────────────────
-const MOCK_ALERTAS: AlertaItem[] = [
-  {
-    id: 1,
-    descricao: 'Desmatamento acima de 40% detectado na reserva norte',
-    nivel: 'CRITICO',
-    regiao: 'Pará Norte',
-    data: '01/06/2026',
-    areaKm2: 125.5,
-    statusAlerta: 'EMERGENCIA',
-  },
-  {
-    id: 2,
-    descricao: 'Queimada em área de preservação permanente',
-    nivel: 'ALTO',
-    regiao: 'Mato Grosso Sul',
-    data: '31/05/2026',
-    areaKm2: 87.3,
-    statusAlerta: 'CRITICO',
-  },
-  {
-    id: 3,
-    descricao: 'Variação anormal de cobertura vegetal identificada',
-    nivel: 'MEDIO',
-    regiao: 'Amazonas Leste',
-    data: '30/05/2026',
-    areaKm2: 45.8,
-    statusAlerta: 'ATENCAO',
-  },
-  {
-    id: 4,
-    descricao: 'Redução leve de vegetação em área monitorada',
-    nivel: 'BAIXO',
-    regiao: 'Tocantins Sul',
-    data: '29/05/2026',
-    areaKm2: 12.2,
-    statusAlerta: 'NORMAL',
-  },
-  {
-    id: 5,
-    descricao: 'Corte seletivo irregular detectado por satélite',
-    nivel: 'ALTO',
-    regiao: 'Rondônia Oeste',
-    data: '28/05/2026',
-    areaKm2: 63.1,
-    statusAlerta: 'CRITICO',
-  },
-  {
-    id: 6,
-    descricao: 'Expansão agrícola sobre área de proteção',
-    nivel: 'CRITICO',
-    regiao: 'Maranhão Sul',
-    data: '27/05/2026',
-    areaKm2: 210.0,
-    statusAlerta: 'EMERGENCIA',
-  },
-  {
-    id: 7,
-    descricao: 'Monitoramento normal sem alterações significativas',
-    nivel: 'BAIXO',
-    regiao: 'Acre Norte',
-    data: '26/05/2026',
-    areaKm2: 5.4,
-    statusAlerta: 'NORMAL',
-  },
-];
+// ─── tipos locais ────────────────────────────
+type NivelFiltro = 'TODOS' | NivelCriticidade;
 
 const FILTROS: NivelFiltro[] = ['TODOS', 'CRITICO', 'ALTO', 'MEDIO', 'BAIXO'];
 
@@ -141,39 +67,36 @@ function FiltroChip({
   );
 }
 
-function AlertaCard({ item }: { item: AlertaItem }) {
-  const cor = nivelColorMap[item.nivel] ?? colors.textMuted;
+function AlertaCard({ item }: { item: AlertaResponse }) {
+  const cor = nivelColorMap[item.nivelCriticidade] ?? colors.textMuted;
+  const dataFormatada = new Date(item.dataEmissao).toLocaleDateString('pt-BR');
 
   return (
     <TouchableOpacity style={styles.card} activeOpacity={0.8}>
-      {/* Barra lateral colorida */}
       <View style={[styles.cardAccent, { backgroundColor: cor }]} />
 
       <View style={styles.cardBody}>
-        {/* Cabeçalho do card */}
         <View style={styles.cardHeader}>
           <View style={[styles.nivelBadge, { backgroundColor: cor + '22' }]}>
             <Text style={[styles.nivelBadgeText, { color: cor }]}>
-              {item.nivel}
+              {item.nivelCriticidade}
             </Text>
           </View>
-          <Text style={styles.cardData}>{item.data}</Text>
+          <Text style={styles.cardData}>{dataFormatada}</Text>
         </View>
 
-        {/* Descrição */}
         <Text style={styles.cardDescricao} numberOfLines={2}>
           {item.descricao}
         </Text>
 
-        {/* Rodapé do card */}
         <View style={styles.cardFooter}>
           <View style={styles.cardMeta}>
-            <Ionicons name="map-outline" size={13} color={colors.textMuted} />
-            <Text style={styles.cardMetaText}>{item.regiao}</Text>
+            <Ionicons name="analytics-outline" size={13} color={colors.textMuted} />
+            <Text style={styles.cardMetaText}>{item.statusAlerta}</Text>
           </View>
           <View style={styles.cardMeta}>
             <Ionicons name="expand-outline" size={13} color={colors.textMuted} />
-            <Text style={styles.cardMetaText}>{item.areaKm2} km²</Text>
+            <Text style={styles.cardMetaText}>{item.areaDesmatadaKm2} km²</Text>
           </View>
         </View>
       </View>
@@ -185,12 +108,31 @@ function AlertaCard({ item }: { item: AlertaItem }) {
 
 // ─── tela principal ──────────────────────────
 export default function AlertasScreen({ navigation }: Props) {
-  const [filtro, setFiltro] = useState<NivelFiltro>('TODOS');
+  const [alertas, setAlertas]   = useState<AlertaResponse[]>([]);
+  const [loading, setLoading]   = useState(true);
+  const [erro, setErro]         = useState<string | null>(null);
+  const [filtro, setFiltro]     = useState<NivelFiltro>('TODOS');
+
+  useEffect(() => {
+    async function carregar() {
+      try {
+        setLoading(true);
+        setErro(null);
+        const dados = await alertaService.listarTodos();
+        setAlertas(dados);
+      } catch (e) {
+        setErro('Não foi possível carregar os alertas.');
+      } finally {
+        setLoading(false);
+      }
+    }
+    carregar();
+  }, []);
 
   const alertasFiltrados =
     filtro === 'TODOS'
-      ? MOCK_ALERTAS
-      : MOCK_ALERTAS.filter((a) => a.nivel === filtro);
+      ? alertas
+      : alertas.filter((a) => a.nivelCriticidade === filtro);
 
   const corFiltro = (nivel: NivelFiltro) =>
     nivel === 'TODOS' ? colors.primary : (nivelColorMap[nivel] ?? colors.primary);
@@ -212,7 +154,10 @@ export default function AlertasScreen({ navigation }: Props) {
         <View>
           <Text style={styles.headerTitle}>Alertas</Text>
           <Text style={styles.headerSubtitle}>
-            {alertasFiltrados.length} alerta{alertasFiltrados.length !== 1 ? 's' : ''} encontrado{alertasFiltrados.length !== 1 ? 's' : ''}
+            {loading
+              ? 'Carregando...'
+              : `${alertasFiltrados.length} alerta${alertasFiltrados.length !== 1 ? 's' : ''} encontrado${alertasFiltrados.length !== 1 ? 's' : ''}`
+            }
           </Text>
         </View>
 
@@ -240,8 +185,32 @@ export default function AlertasScreen({ navigation }: Props) {
         </ScrollView>
       </View>
 
-      {/* ── Lista ── */}
-      {alertasFiltrados.length === 0 ? (
+      {/* ── Conteúdo ── */}
+      {loading ? (
+        <View style={styles.emptyWrap}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.emptySubtitle}>Carregando alertas...</Text>
+        </View>
+      ) : erro ? (
+        <View style={styles.emptyWrap}>
+          <Ionicons name="cloud-offline-outline" size={64} color={colors.danger} />
+          <Text style={styles.emptyTitle}>Erro ao carregar</Text>
+          <Text style={styles.emptySubtitle}>{erro}</Text>
+          <TouchableOpacity
+            style={styles.btnRecarregar}
+            onPress={() => {
+              setErro(null);
+              setLoading(true);
+              alertaService.listarTodos()
+                .then(setAlertas)
+                .catch(() => setErro('Não foi possível carregar os alertas.'))
+                .finally(() => setLoading(false));
+            }}
+          >
+            <Text style={styles.btnRecarregarText}>Tentar novamente</Text>
+          </TouchableOpacity>
+        </View>
+      ) : alertasFiltrados.length === 0 ? (
         <View style={styles.emptyWrap}>
           <Ionicons name="checkmark-circle-outline" size={64} color={colors.success} />
           <Text style={styles.emptyTitle}>Nenhum alerta</Text>
@@ -252,7 +221,7 @@ export default function AlertasScreen({ navigation }: Props) {
       ) : (
         <FlatList
           data={alertasFiltrados}
-          keyExtractor={(item) => String(item.id)}
+          keyExtractor={(item) => String(item.idAlerta)}
           renderItem={({ item }) => <AlertaCard item={item} />}
           contentContainerStyle={styles.lista}
           showsVerticalScrollIndicator={false}
@@ -269,8 +238,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-
-  /* ── Header ── */
   header: {
     backgroundColor: colors.primary,
     paddingTop: space.xxl,
@@ -311,8 +278,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-
-  /* ── Filtros ── */
   filtrosWrap: {
     backgroundColor: colors.surface,
     ...shadows.sm,
@@ -334,15 +299,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.5,
   },
-
-  /* ── Lista ── */
   lista: {
     paddingHorizontal: layout.screenPaddingH,
     paddingTop: space.md,
     rowGap: space.sm,
   },
-
-  /* ── Card ── */
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
@@ -399,8 +360,6 @@ const styles = StyleSheet.create({
     fontWeight: typography.caption.fontWeight,
     color: colors.textMuted,
   },
-
-  /* ── Empty state ── */
   emptyWrap: {
     flex: 1,
     alignItems: 'center',
@@ -418,5 +377,17 @@ const styles = StyleSheet.create({
     fontWeight: typography.bodySmall.fontWeight,
     color: colors.textSecondary,
     textAlign: 'center',
+  },
+  btnRecarregar: {
+    marginTop: space.sm,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.sm,
+    backgroundColor: colors.primary,
+    borderRadius: radius.lg,
+  },
+  btnRecarregarText: {
+    fontSize: typography.button.fontSize,
+    fontWeight: typography.button.fontWeight,
+    color: colors.textOnDark,
   },
 });

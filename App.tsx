@@ -14,6 +14,7 @@ import PerfilScreen from './src/screens/Perfil/PerfilScreen';
 import EditarPerfilScreen from './src/screens/EditarPerfil/EditarPerfilScreen';
 import AlertaDetalheScreen from './src/screens/AlertaDetalhe/AlertaDetalheScree';
 import RegiaoDetalheScreen from './src/screens/RegiaoDetalhe/RegiaoDetalheScreen';
+import ImagensSatelitaisScreen from './src/screens/ImagensSatelitais/ImagensSatelitais';
 
 export type RootStackParamList = {
   Login:           undefined;
@@ -47,6 +48,7 @@ export default function App() {
         <Stack.Screen name="Home"     component={HomeScreen} />
         <Stack.Screen name="Alertas"  component={AlertasScreen} />
         <Stack.Screen name="AlertaDetalhe"     component={AlertaDetalheScreen} />
+        <Stack.Screen name="ImagensSatelitais" component={ImagensSatelitaisScreen} />
         <Stack.Screen name="RegiaoDetalhe"     component={RegiaoDetalheScreen} />
         <Stack.Screen name="Regioes" component={RegioesScreen} />
         <Stack.Screen name="Ocorrencias"    component={OcorrenciasScreen} />

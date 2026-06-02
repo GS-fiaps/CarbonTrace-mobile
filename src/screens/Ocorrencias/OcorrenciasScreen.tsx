@@ -25,10 +25,16 @@ import {
 } from '../../theme/themes';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Ocorrencias'>;
-
 type FiltroRegiao = 'TODOS' | string;
 
-// ─── componentes internos ────────────────────
+// ─── helper de data ───────────────────────────
+function formatarData(data: string): string {
+  if (!data) return '—';
+  const [ano, mes, dia] = data.split('-');
+  return `${dia}/${mes}/${ano}`;
+}
+
+// ─── componentes internos ─────────────────────
 function FiltroChip({
   label,
   ativo,
@@ -59,11 +65,15 @@ function FiltroChip({
   );
 }
 
-function OcorrenciaCard({ item }: { item: OcorrenciaResponse }) {
-  const dataFormatada = new Date(item.dataOcorrencia).toLocaleDateString('pt-BR');
-
+function OcorrenciaCard({
+  item,
+  onPress,
+}: {
+  item: OcorrenciaResponse;
+  onPress: () => void;
+}) {
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.8}>
+    <TouchableOpacity style={styles.card} activeOpacity={0.8} onPress={onPress}>
       <View style={styles.cardIconWrap}>
         <Ionicons name="alert-circle-outline" size={24} color={colors.warning} />
       </View>
@@ -91,7 +101,7 @@ function OcorrenciaCard({ item }: { item: OcorrenciaResponse }) {
           </View>
           <View style={styles.cardMeta}>
             <Ionicons name="calendar-outline" size={13} color={colors.textMuted} />
-            <Text style={styles.cardMetaText}>{dataFormatada}</Text>
+            <Text style={styles.cardMetaText}>{formatarData(item.dataOcorrencia)}</Text>
           </View>
         </View>
       </View>
@@ -101,7 +111,7 @@ function OcorrenciaCard({ item }: { item: OcorrenciaResponse }) {
   );
 }
 
-// ─── tela principal ──────────────────────────
+// ─── tela principal ───────────────────────────
 export default function OcorrenciasScreen({ navigation }: Props) {
   const [ocorrencias, setOcorrencias] = useState<OcorrenciaResponse[]>([]);
   const [loading, setLoading]         = useState(true);
@@ -167,7 +177,7 @@ export default function OcorrenciasScreen({ navigation }: Props) {
         </TouchableOpacity>
       </View>
 
-      {/* ── Filtros por região ── */}
+      {/* ── Filtros ── */}
       <View style={styles.filtrosWrap}>
         <ScrollView
           horizontal
@@ -234,7 +244,9 @@ export default function OcorrenciasScreen({ navigation }: Props) {
         <FlatList
           data={ocorrenciasFiltradas}
           keyExtractor={(item) => String(item.idOcorrencia)}
-          renderItem={({ item }) => <OcorrenciaCard item={item} />}
+          renderItem={({ item }) => (
+            <OcorrenciaCard item={item} onPress={() => {}} />
+          )}
           contentContainerStyle={styles.lista}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={<Footer />}

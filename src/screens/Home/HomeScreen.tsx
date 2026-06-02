@@ -23,6 +23,7 @@ import {
   space,
   typography,
 } from '../../theme/themes';
+import AcoesRapidas from '../../components/AcoesRapidas/AcoesRapidas';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 type IoniconName = keyof typeof Ionicons.glyphMap;
@@ -58,13 +59,6 @@ interface AcaoRapida {
   bg: string;
   rota?: keyof RootStackParamList;
 }
-
-const ACOES: AcaoRapida[] = [
-  { icon: 'add-circle-outline',    label: 'Nova\nOcorrência', bg: colors.primary,      rota: 'NovaOcorrencia' },
-  { icon: 'notifications-outline', label: 'Ver\nAlertas',     bg: colors.primaryLight, rota: 'Alertas' },
-  { icon: 'map-outline',           label: 'Regiões',          bg: colors.accent,       rota: 'Regioes' },
-  { icon: 'analytics-outline',     label: 'Análises',         bg: colors.primaryDark,  rota: 'Analises' },
-];
 
 // ─── componentes internos ────────────────────
 function StatCard({ icon, label, value, accentColor, onPress }: StatCardProps) {
@@ -261,24 +255,7 @@ export default function HomeScreen({ navigation, route }: Props) {
 
         {/* ── Ações rápidas ── */}
         <SectionHeader title="Ações Rápidas" />
-
-        <View style={styles.acoesGrid}>
-          {ACOES.map((a) => (
-            <TouchableOpacity
-              key={a.label}
-              style={styles.acaoBtn}
-              activeOpacity={0.8}
-              onPress={() => {
-                if (a.rota) navigation.navigate(a.rota);
-              }}
-            >
-              <View style={[styles.acaoIconWrap, { backgroundColor: a.bg }]}>
-                <Ionicons name={a.icon} size={24} color={colors.textOnDark} />
-              </View>
-              <Text style={styles.acaoLabel}>{a.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <AcoesRapidas onNavigate={(rota) => navigation.navigate(rota)} />
 
         {/* ── Ocorrências recentes ── */}
         <SectionHeader
@@ -535,30 +512,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '800',
     letterSpacing: 0.5,
-  },
-  acoesGrid: {
-    flexDirection: 'row',
-    paddingHorizontal: layout.screenPaddingH,
-    columnGap: space.sm,
-  },
-  acaoBtn: {
-    flex: 1,
-    alignItems: 'center',
-    rowGap: space.xs,
-  },
-  acaoIconWrap: {
-    width: 56,
-    height: 56,
-    borderRadius: radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadows.sm,
-  },
-  acaoLabel: {
-    fontSize: typography.caption.fontSize,
-    fontWeight: typography.caption.fontWeight,
-    color: colors.textSecondary,
-    textAlign: 'center',
   },
   ocorrenciaCard: {
     backgroundColor: colors.surface,

@@ -15,7 +15,6 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import type { RootStackParamList } from '../../../App';
-import AppFooter from '../../components/footer/Footer';
 import { usuarioService } from '../../api/api';
 import {
   colors,
@@ -198,6 +197,7 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
+    justifyContent: 'space-between',
   },
   header: {
     alignItems: 'center',

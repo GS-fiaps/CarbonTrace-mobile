@@ -67,12 +67,13 @@ function FiltroChip({
   );
 }
 
-function AlertaCard({ item }: { item: AlertaResponse }) {
+function AlertaCard({item, onPress,}: {item: AlertaResponse;onPress: () => void;}) {
   const cor = nivelColorMap[item.nivelCriticidade] ?? colors.textMuted;
-  const dataFormatada = new Date(item.dataEmissao).toLocaleDateString('pt-BR');
+  const [ano, mes, dia] = item.dataEmissao.split('-');
+  const dataFormatada = `${dia}/${mes}/${ano}`;
 
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.8}>
+    <TouchableOpacity style={styles.card} activeOpacity={0.8} onPress={onPress}>
       <View style={[styles.cardAccent, { backgroundColor: cor }]} />
 
       <View style={styles.cardBody}>
@@ -222,7 +223,10 @@ export default function AlertasScreen({ navigation }: Props) {
         <FlatList
           data={alertasFiltrados}
           keyExtractor={(item) => String(item.idAlerta)}
-          renderItem={({ item }) => <AlertaCard item={item} />}
+          
+          renderItem={({ item }) => (<AlertaCard item={item}
+          onPress={() => navigation.navigate('AlertaDetalhe', { idAlerta: item.idAlerta })}/>)}
+
           contentContainerStyle={styles.lista}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={<Footer />}

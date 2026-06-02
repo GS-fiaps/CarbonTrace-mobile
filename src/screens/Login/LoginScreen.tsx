@@ -35,31 +35,31 @@ export default function LoginScreen({ navigation }: Props) {
   const [loading, setLoading]           = useState(false);
 
   async function handleLogin() {
-    if (!email.trim() || !senha.trim()) {
-      Alert.alert('Atenção', 'Preencha o e-mail e a senha.');
-      return;
-    }
-
-    try {
-      setLoading(true);
-      const usuarios = await usuarioService.listarTodos();
-      const usuario = usuarios.find(
-        (u) =>
-          u.email.toLowerCase() === email.trim().toLowerCase() &&
-          u.senha === senha
-      );
-
-      if (usuario) {
-        navigation.navigate('Home');
-      } else {
-        Alert.alert('Erro', 'E-mail ou senha inválidos.');
-      }
-    } catch (e) {
-      Alert.alert('Erro', 'Não foi possível conectar ao servidor.');
-    } finally {
-      setLoading(false);
-    }
+  if (!email.trim() || !senha.trim()) {
+    Alert.alert('Atenção', 'Preencha o e-mail e a senha.');
+    return;
   }
+
+  try {
+    setLoading(true);
+    const usuarios = await usuarioService.listarTodos();
+    const usuario = usuarios.find(
+      (u) =>
+        u.email.toLowerCase() === email.trim().toLowerCase() &&
+        u.senha === senha
+    );
+
+    if (usuario) {
+      navigation.navigate('Home', { usuario }); // ✅ passar usuário
+    } else {
+      Alert.alert('Erro', 'E-mail ou senha inválidos.');
+    }
+  } catch (e) {
+    Alert.alert('Erro', 'Não foi possível conectar ao servidor.');
+  } finally {
+    setLoading(false);
+  }
+}
 
   return (
     <KeyboardAvoidingView

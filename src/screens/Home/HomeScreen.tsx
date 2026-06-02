@@ -110,7 +110,8 @@ function SectionHeader({
 }
 
 // ─── tela principal ──────────────────────────
-export default function HomeScreen({ navigation }: Props) {
+export default function HomeScreen({ navigation, route }: Props) {
+  const { usuario } = route.params;
   const [alertas, setAlertas]         = useState<AlertaResponse[]>([]);
   const [ocorrencias, setOcorrencias] = useState<OcorrenciaResponse[]>([]);
   const [regioes, setRegioes]         = useState<RegiaoResponse[]>([]);
@@ -160,10 +161,18 @@ export default function HomeScreen({ navigation }: Props) {
         <View style={styles.banner}>
           <View style={styles.bannerTop}>
             <View>
-              <Text style={styles.bannerGreeting}>Olá, Analista</Text>
+              {/*  Usar o nome do usuário logado */}
+              <Text style={styles.bannerGreeting}>
+                Olá, {usuario.nome.split(' ')[0]}
+              </Text>
               <Text style={styles.bannerDate}>{dataAtual()}</Text>
             </View>
-            <TouchableOpacity style={styles.avatarBtn}>
+
+            {/* Botão de perfil navega para PerfilScreen */}
+            <TouchableOpacity
+              style={styles.avatarBtn}
+              onPress={() => navigation.navigate('Perfil', { usuario })}
+            >
               <Ionicons name="person-circle-outline" size={40} color={colors.textOnDark} />
             </TouchableOpacity>
           </View>

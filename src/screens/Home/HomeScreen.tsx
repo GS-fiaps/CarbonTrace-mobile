@@ -63,7 +63,7 @@ const ACOES: AcaoRapida[] = [
   { icon: 'add-circle-outline',    label: 'Nova\nOcorrência', bg: colors.primary,      rota: 'NovaOcorrencia' },
   { icon: 'notifications-outline', label: 'Ver\nAlertas',     bg: colors.primaryLight, rota: 'Alertas' },
   { icon: 'map-outline',           label: 'Regiões',          bg: colors.accent,       rota: 'Regioes' },
-  { icon: 'analytics-outline',     label: 'Análises',         bg: colors.primaryDark,  rota: undefined },
+  { icon: 'analytics-outline',     label: 'Análises',         bg: colors.primaryDark,  rota: 'Analises' },
 ];
 
 // ─── componentes internos ────────────────────

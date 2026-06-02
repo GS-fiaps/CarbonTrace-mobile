@@ -5,12 +5,14 @@ import CadastroScreen from './src/screens/Cadastro/CadastroScreen';
 import HomeScreen from './src/screens/Home/HomeScreen';
 import LoginScreen from './src/screens/Login/LoginScreen';
 import AlertasScreen from './src/screens/Alertas/AlertasScreen';
+import RegioesScreen from './src/screens/Regioes/RegioesScreen';
 
 export type RootStackParamList = {
   Login:    undefined;
   Cadastro: undefined;
   Home:     undefined;
   Alertas:  undefined;
+  Regioes:  undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -27,6 +29,7 @@ export default function App() {
         <Stack.Screen name="Cadastro" component={CadastroScreen} />
         <Stack.Screen name="Home"     component={HomeScreen} />
         <Stack.Screen name="Alertas"  component={AlertasScreen} />
+        <Stack.Screen name="Regioes" component={RegioesScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

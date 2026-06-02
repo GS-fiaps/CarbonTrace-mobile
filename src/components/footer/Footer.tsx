@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, space, typography } from '../../theme/themes';
 
-export default function AppFooter() {
+export default function Footer() {
   return (
     <View style={styles.footer}>
       <Ionicons name="planet-outline" size={14} color={colors.textMuted} />

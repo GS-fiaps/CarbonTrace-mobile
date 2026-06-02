@@ -3,6 +3,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
 import React, { useState } from 'react';
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -11,8 +12,11 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  ActivityIndicator,
 } from 'react-native';
 import type { RootStackParamList } from '../../../App';
+import AppFooter from '../../components/footer/Footer';
+import { usuarioService } from '../../api/api';
 import {
   colors,
   layout,
@@ -21,7 +25,6 @@ import {
   space,
   typography,
 } from '../../theme/themes';
-
 import Footer from '../../components/footer/Footer';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
@@ -30,6 +33,34 @@ export default function LoginScreen({ navigation }: Props) {
   const [email, setEmail]               = useState('');
   const [senha, setSenha]               = useState('');
   const [senhaVisivel, setSenhaVisivel] = useState(false);
+  const [loading, setLoading]           = useState(false);
+
+  async function handleLogin() {
+    if (!email.trim() || !senha.trim()) {
+      Alert.alert('Atenção', 'Preencha o e-mail e a senha.');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const usuarios = await usuarioService.listarTodos();
+      const usuario = usuarios.find(
+        (u) =>
+          u.email.toLowerCase() === email.trim().toLowerCase() &&
+          u.senha === senha
+      );
+
+      if (usuario) {
+        navigation.navigate('Home');
+      } else {
+        Alert.alert('Erro', 'E-mail ou senha inválidos.');
+      }
+    } catch (e) {
+      Alert.alert('Erro', 'Não foi possível conectar ao servidor.');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <KeyboardAvoidingView
@@ -78,6 +109,7 @@ export default function LoginScreen({ navigation }: Props) {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
+                editable={!loading}
               />
             </View>
           </View>
@@ -99,6 +131,7 @@ export default function LoginScreen({ navigation }: Props) {
                 placeholder="••••••••"
                 placeholderTextColor={colors.textMuted}
                 secureTextEntry={!senhaVisivel}
+                editable={!loading}
               />
               <TouchableOpacity
                 onPress={() => setSenhaVisivel(v => !v)}
@@ -114,19 +147,24 @@ export default function LoginScreen({ navigation }: Props) {
             </View>
           </View>
 
-          {/* Esqueceu a senha */}
-          <TouchableOpacity style={styles.forgotRow}>
-            <Text style={styles.forgotText}>Esqueceu a senha?</Text>
-          </TouchableOpacity>
-
           {/* Botão Entrar */}
           <TouchableOpacity
-            style={styles.btnEntrar}
+            style={[
+              styles.btnEntrar,
+              (!email || !senha || loading) && styles.btnDesabilitado,
+            ]}
             activeOpacity={0.85}
-            onPress={() => navigation.navigate('Home')}
+            onPress={handleLogin}
+            disabled={!email || !senha || loading}
           >
-            <Text style={styles.btnEntrarText}>Entrar</Text>
-            <Ionicons name="arrow-forward" size={20} color={colors.textOnDark} />
+            {loading ? (
+              <ActivityIndicator size="small" color={colors.textOnDark} />
+            ) : (
+              <>
+                <Text style={styles.btnEntrarText}>Entrar</Text>
+                <Ionicons name="arrow-forward" size={20} color={colors.textOnDark} />
+              </>
+            )}
           </TouchableOpacity>
 
           {/* Divider */}
@@ -141,12 +179,13 @@ export default function LoginScreen({ navigation }: Props) {
             style={styles.btnCriar}
             activeOpacity={0.85}
             onPress={() => navigation.navigate('Cadastro')}
+            disabled={loading}
           >
             <Text style={styles.btnCriarText}>Criar conta</Text>
           </TouchableOpacity>
         </View>
-        {/* ── Rodapé ── */}
-        <Footer />
+
+        <Footer/>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -159,10 +198,7 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flexGrow: 1,
-    justifyContent: 'space-between',
   },
-
-  /* ── Cabeçalho ── */
   header: {
     alignItems: 'center',
     paddingTop: space.xxl + space.md,
@@ -192,16 +228,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: space.sm,
   },
-
-  /* ── Card ── */
   card: {
-  backgroundColor: colors.surface,
-  borderTopLeftRadius: radius['3xl'],
-  borderTopRightRadius: radius['3xl'],
-  paddingHorizontal: space.lg + space.sm,
-  paddingTop: space.xl,
-  paddingBottom: space.lg,
-  ...shadows.xl,
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radius['3xl'],
+    borderTopRightRadius: radius['3xl'],
+    paddingHorizontal: space.lg + space.sm,
+    paddingTop: space.xl,
+    paddingBottom: space.lg,
+    ...shadows.xl,
   },
   cardTitle: {
     fontSize: typography.h2.fontSize,
@@ -215,8 +249,6 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginBottom: space.lg,
   },
-
-  /* ── Campos ── */
   fieldGroup: {
     marginBottom: space.md,
   },
@@ -251,20 +283,6 @@ const styles = StyleSheet.create({
   eyeBtn: {
     padding: space.xs,
   },
-
-  /* ── Esqueceu ── */
-  forgotRow: {
-    alignSelf: 'flex-end',
-    marginBottom: space.lg,
-    marginTop: -space.xs,
-  },
-  forgotText: {
-    fontSize: typography.bodySmall.fontSize,
-    fontWeight: '600',
-    color: colors.primaryLight,
-  },
-
-  /* ── Botão Entrar ── */
   btnEntrar: {
     backgroundColor: colors.primary,
     borderRadius: radius.lg,
@@ -272,17 +290,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    columnGap: space.sm,
     ...shadows.primary,
+  },
+  btnDesabilitado: {
+    backgroundColor: colors.border,
+    ...shadows.none,
   },
   btnEntrarText: {
     fontSize: typography.buttonLg.fontSize,
     fontWeight: typography.buttonLg.fontWeight,
     color: colors.textOnDark,
     letterSpacing: 0.5,
-    marginRight: space.sm,
   },
-
-  /* ── Divider ── */
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -299,8 +319,6 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     marginHorizontal: space.sm,
   },
-
-  /* ── Botão Criar conta ── */
   btnCriar: {
     borderWidth: 1.5,
     borderColor: colors.primary,

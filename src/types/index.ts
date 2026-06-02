@@ -30,6 +30,7 @@ export interface UsuarioResponse {
   idUsuario:    number;
   nome:         string;
   email:        string;
+  senha:        string;
   tipoUsuario:  TipoUsuario;
   dataCadastro: string;
 }

@@ -15,6 +15,7 @@ import {
 
 // ─────────────────────────────────────────────
 //  BASE URL
+//  URL DO DEPLOY carbontrace-api-production.up.railway.app -> Lembrar de IMPLEMENTAR depois
 // ─────────────────────────────────────────────
 const BASE_URL = 'http://10.0.2.2:8080'; 
 

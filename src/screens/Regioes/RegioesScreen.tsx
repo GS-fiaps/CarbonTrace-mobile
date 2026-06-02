@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { StatusBar } from 'expo-status-bar';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   ScrollView,
   StyleSheet,
@@ -12,6 +13,8 @@ import {
 } from 'react-native';
 import type { RootStackParamList } from '../../../App';
 import Footer from '../../components/footer/Footer';
+import { regiaoService } from '../../api/api';
+import { RegiaoResponse } from '../../types/index';
 import {
   colors,
   layout,
@@ -23,109 +26,7 @@ import {
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Regioes'>;
 
-// ─── tipos baseados na API Java ──────────────
-interface RegiaoItem {
-  idRegiao: number;
-  nome: string;
-  latitude: number;
-  longitude: number;
-  areaKm2: number;
-  estadoId: number;
-  estadoNome: string;
-  estadoSigla: string;
-}
-
 type FiltroEstado = 'TODOS' | string;
-
-// ─── mock baseado no modelo da API ───────────
-const MOCK_REGIOES: RegiaoItem[] = [
-  {
-    idRegiao: 1,
-    nome: 'Amazônia Central',
-    latitude: -3.465305,
-    longitude: -62.215881,
-    areaKm2: 15420.50,
-    estadoId: 1,
-    estadoNome: 'Amazonas',
-    estadoSigla: 'AM',
-  },
-  {
-    idRegiao: 2,
-    nome: 'Pará Norte',
-    latitude: -1.455305,
-    longitude: -48.502300,
-    areaKm2: 8750.00,
-    estadoId: 2,
-    estadoNome: 'Pará',
-    estadoSigla: 'PA',
-  },
-  {
-    idRegiao: 3,
-    nome: 'Mato Grosso Sul',
-    latitude: -15.601411,
-    longitude: -56.097892,
-    areaKm2: 5320.75,
-    estadoId: 3,
-    estadoNome: 'Mato Grosso',
-    estadoSigla: 'MT',
-  },
-  {
-    idRegiao: 4,
-    nome: 'Rondônia Oeste',
-    latitude: -11.505560,
-    longitude: -63.580650,
-    areaKm2: 4180.30,
-    estadoId: 4,
-    estadoNome: 'Rondônia',
-    estadoSigla: 'RO',
-  },
-  {
-    idRegiao: 5,
-    nome: 'Tocantins Sul',
-    latitude: -10.184990,
-    longitude: -48.333870,
-    areaKm2: 3250.90,
-    estadoId: 5,
-    estadoNome: 'Tocantins',
-    estadoSigla: 'TO',
-  },
-  {
-    idRegiao: 6,
-    nome: 'Maranhão Sul',
-    latitude: -5.362700,
-    longitude: -44.374300,
-    areaKm2: 6890.20,
-    estadoId: 6,
-    estadoNome: 'Maranhão',
-    estadoSigla: 'MA',
-  },
-  {
-    idRegiao: 7,
-    nome: 'Acre Norte',
-    latitude: -9.975700,
-    longitude: -67.824500,
-    areaKm2: 2980.60,
-    estadoId: 7,
-    estadoNome: 'Acre',
-    estadoSigla: 'AC',
-  },
-  {
-    idRegiao: 8,
-    nome: 'Roraima Central',
-    latitude: 2.819700,
-    longitude: -60.673900,
-    areaKm2: 7640.10,
-    estadoId: 8,
-    estadoNome: 'Roraima',
-    estadoSigla: 'RR',
-  },
-];
-
-// ─── estados únicos para filtro ──────────────
-const ESTADOS_FILTRO: FiltroEstado[] = [
-  'TODOS',
-  ...Array.from(new Set(MOCK_REGIOES.map((r) => r.estadoSigla))),
-];
 
 // ─── componentes internos ────────────────────
 function FiltroChip({
@@ -148,29 +49,24 @@ function FiltroChip({
       onPress={onPress}
       activeOpacity={0.8}
     >
-      <Text
-        style={[
-          styles.chipText,
-          { color: ativo ? colors.textOnDark : colors.textSecondary },
-        ]}
-      >
+      <Text style={[
+        styles.chipText,
+        { color: ativo ? colors.textOnDark : colors.textSecondary },
+      ]}>
         {label}
       </Text>
     </TouchableOpacity>
   );
 }
 
-function RegiaoCard({ item }: { item: RegiaoItem }) {
+function RegiaoCard({ item }: { item: RegiaoResponse }) {
   return (
     <TouchableOpacity style={styles.card} activeOpacity={0.8}>
-      {/* Ícone */}
       <View style={styles.cardIconWrap}>
         <Ionicons name="map" size={24} color={colors.primary} />
       </View>
 
-      {/* Conteúdo */}
       <View style={styles.cardBody}>
-        {/* Nome e estado */}
         <View style={styles.cardHeader}>
           <Text style={styles.cardNome} numberOfLines={1}>
             {item.nome}
@@ -180,13 +76,11 @@ function RegiaoCard({ item }: { item: RegiaoItem }) {
           </View>
         </View>
 
-        {/* Estado completo */}
         <View style={styles.cardMeta}>
           <Ionicons name="location-outline" size={13} color={colors.textMuted} />
           <Text style={styles.cardMetaText}>{item.estadoNome}</Text>
         </View>
 
-        {/* Coordenadas e área */}
         <View style={styles.cardInfoRow}>
           <View style={styles.cardInfo}>
             <Ionicons name="navigate-outline" size={13} color={colors.textMuted} />
@@ -196,7 +90,9 @@ function RegiaoCard({ item }: { item: RegiaoItem }) {
           </View>
           <View style={styles.cardInfo}>
             <Ionicons name="expand-outline" size={13} color={colors.textMuted} />
-            <Text style={styles.cardMetaText}>{item.areaKm2.toLocaleString('pt-BR')} km²</Text>
+            <Text style={styles.cardMetaText}>
+              {item.areaKm2.toLocaleString('pt-BR')} km²
+            </Text>
           </View>
         </View>
       </View>
@@ -208,12 +104,37 @@ function RegiaoCard({ item }: { item: RegiaoItem }) {
 
 // ─── tela principal ──────────────────────────
 export default function RegioesScreen({ navigation }: Props) {
-  const [filtro, setFiltro] = useState<FiltroEstado>('TODOS');
+  const [regioes, setRegioes]   = useState<RegiaoResponse[]>([]);
+  const [loading, setLoading]   = useState(true);
+  const [erro, setErro]         = useState<string | null>(null);
+  const [filtro, setFiltro]     = useState<FiltroEstado>('TODOS');
+
+  async function carregar() {
+    try {
+      setLoading(true);
+      setErro(null);
+      const dados = await regiaoService.listarTodos();
+      setRegioes(dados);
+    } catch (e) {
+      setErro('Não foi possível carregar as regiões.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    carregar();
+  }, []);
+
+  const estadosFiltro: FiltroEstado[] = [
+    'TODOS',
+    ...Array.from(new Set(regioes.map((r) => r.estadoSigla))),
+  ];
 
   const regioesFiltradas =
     filtro === 'TODOS'
-      ? MOCK_REGIOES
-      : MOCK_REGIOES.filter((r) => r.estadoSigla === filtro);
+      ? regioes
+      : regioes.filter((r) => r.estadoSigla === filtro);
 
   return (
     <View style={styles.root}>
@@ -232,7 +153,10 @@ export default function RegioesScreen({ navigation }: Props) {
         <View>
           <Text style={styles.headerTitle}>Regiões</Text>
           <Text style={styles.headerSubtitle}>
-            {regioesFiltradas.length} região{regioesFiltradas.length !== 1 ? 'ões' : ''} monitorada{regioesFiltradas.length !== 1 ? 's' : ''}
+            {loading
+              ? 'Carregando...'
+              : `${regioesFiltradas.length} região${regioesFiltradas.length !== 1 ? 'ões' : ''} monitorada${regioesFiltradas.length !== 1 ? 's' : ''}`
+            }
           </Text>
         </View>
 
@@ -248,7 +172,7 @@ export default function RegioesScreen({ navigation }: Props) {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.filtrosScroll}
         >
-          {ESTADOS_FILTRO.map((f) => (
+          {estadosFiltro.map((f) => (
             <FiltroChip
               key={f}
               label={f}
@@ -260,27 +184,44 @@ export default function RegioesScreen({ navigation }: Props) {
       </View>
 
       {/* ── Resumo ── */}
-      <View style={styles.resumoRow}>
-        <View style={styles.resumoCard}>
-          <Text style={styles.resumoValor}>{MOCK_REGIOES.length}</Text>
-          <Text style={styles.resumoLabel}>Total</Text>
+      {!loading && !erro && (
+        <View style={styles.resumoRow}>
+          <View style={styles.resumoCard}>
+            <Text style={styles.resumoValor}>{regioes.length}</Text>
+            <Text style={styles.resumoLabel}>Total</Text>
+          </View>
+          <View style={styles.resumoCard}>
+            <Text style={styles.resumoValor}>
+              {regioes.reduce((acc, r) => acc + r.areaKm2, 0)
+                .toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
+            </Text>
+            <Text style={styles.resumoLabel}>km² total</Text>
+          </View>
+          <View style={styles.resumoCard}>
+            <Text style={styles.resumoValor}>
+              {new Set(regioes.map((r) => r.estadoSigla)).size}
+            </Text>
+            <Text style={styles.resumoLabel}>Estados</Text>
+          </View>
         </View>
-        <View style={styles.resumoCard}>
-          <Text style={styles.resumoValor}>
-            {MOCK_REGIOES.reduce((acc, r) => acc + r.areaKm2, 0).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
-          </Text>
-          <Text style={styles.resumoLabel}>km² total</Text>
-        </View>
-        <View style={styles.resumoCard}>
-          <Text style={styles.resumoValor}>
-            {new Set(MOCK_REGIOES.map((r) => r.estadoSigla)).size}
-          </Text>
-          <Text style={styles.resumoLabel}>Estados</Text>
-        </View>
-      </View>
+      )}
 
-      {/* ── Lista ── */}
-      {regioesFiltradas.length === 0 ? (
+      {/* ── Conteúdo ── */}
+      {loading ? (
+        <View style={styles.emptyWrap}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.emptySubtitle}>Carregando regiões...</Text>
+        </View>
+      ) : erro ? (
+        <View style={styles.emptyWrap}>
+          <Ionicons name="cloud-offline-outline" size={64} color={colors.danger} />
+          <Text style={styles.emptyTitle}>Erro ao carregar</Text>
+          <Text style={styles.emptySubtitle}>{erro}</Text>
+          <TouchableOpacity style={styles.btnRecarregar} onPress={carregar}>
+            <Text style={styles.btnRecarregarText}>Tentar novamente</Text>
+          </TouchableOpacity>
+        </View>
+      ) : regioesFiltradas.length === 0 ? (
         <View style={styles.emptyWrap}>
           <Ionicons name="map-outline" size={64} color={colors.accent} />
           <Text style={styles.emptyTitle}>Nenhuma região</Text>
@@ -308,8 +249,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-
-  /* ── Header ── */
   header: {
     backgroundColor: colors.primary,
     paddingTop: space.xxl,
@@ -350,8 +289,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-
-  /* ── Filtros ── */
   filtrosWrap: {
     backgroundColor: colors.surface,
     ...shadows.sm,
@@ -373,8 +310,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.5,
   },
-
-  /* ── Resumo ── */
   resumoRow: {
     flexDirection: 'row',
     paddingHorizontal: layout.screenPaddingH,
@@ -400,15 +335,11 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginTop: 2,
   },
-
-  /* ── Lista ── */
   lista: {
     paddingHorizontal: layout.screenPaddingH,
     rowGap: space.sm,
     paddingBottom: space.sm,
   },
-
-  /* ── Card ── */
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.md,
@@ -474,8 +405,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     columnGap: 4,
   },
-
-  /* ── Empty state ── */
   emptyWrap: {
     flex: 1,
     alignItems: 'center',
@@ -493,5 +422,17 @@ const styles = StyleSheet.create({
     fontWeight: typography.bodySmall.fontWeight,
     color: colors.textSecondary,
     textAlign: 'center',
+  },
+  btnRecarregar: {
+    marginTop: space.sm,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.sm,
+    backgroundColor: colors.primary,
+    borderRadius: radius.lg,
+  },
+  btnRecarregarText: {
+    fontSize: typography.button.fontSize,
+    fontWeight: typography.button.fontWeight,
+    color: colors.textOnDark,
   },
 });

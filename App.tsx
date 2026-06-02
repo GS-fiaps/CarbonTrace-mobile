@@ -6,6 +6,8 @@ import HomeScreen from './src/screens/Home/HomeScreen';
 import LoginScreen from './src/screens/Login/LoginScreen';
 import AlertasScreen from './src/screens/Alertas/AlertasScreen';
 import RegioesScreen from './src/screens/Regioes/RegioesScreen';
+import OcorrenciasScreen from './src/screens/Ocorrencias/OcorrenciasScreen';
+import NovaOcorrenciaScreen from './src/screens/NovaOcorrencia/NovaOcorrencia';
 
 export type RootStackParamList = {
   Login:    undefined;
@@ -13,6 +15,8 @@ export type RootStackParamList = {
   Home:     undefined;
   Alertas:  undefined;
   Regioes:  undefined;
+  Ocorrencias:   undefined; 
+  NovaOcorrencia: undefined; 
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -30,6 +34,8 @@ export default function App() {
         <Stack.Screen name="Home"     component={HomeScreen} />
         <Stack.Screen name="Alertas"  component={AlertasScreen} />
         <Stack.Screen name="Regioes" component={RegioesScreen} />
+        <Stack.Screen name="Ocorrencias"    component={OcorrenciasScreen} />
+        <Stack.Screen name="NovaOcorrencia" component={NovaOcorrenciaScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

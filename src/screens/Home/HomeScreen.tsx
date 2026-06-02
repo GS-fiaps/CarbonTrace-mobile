@@ -75,7 +75,7 @@ const MOCK_OCORRENCIAS: OcorrenciaItem[] = [
 ];
 
 const ACOES: AcaoRapida[] = [
-  { icon: 'add-circle-outline',    label: 'Nova\nOcorrência', bg: colors.primary,      rota: undefined },
+  { icon: 'add-circle-outline',    label: 'Nova\nOcorrência', bg: colors.primary,      rota: 'NovaOcorrencia' },
   { icon: 'notifications-outline', label: 'Ver\nAlertas',     bg: colors.primaryLight, rota: 'Alertas' },
   { icon: 'map-outline',           label: 'Regiões',          bg: colors.accent,       rota: 'Regioes' },
   { icon: 'analytics-outline',     label: 'Análises',         bg: colors.primaryDark,  rota: undefined },
@@ -229,12 +229,21 @@ export default function HomeScreen({ navigation }: Props) {
           ))}
         </View>
 
-        {/* ── Ocorrências recentes ── */}
-        <SectionHeader title="Ocorrências Recentes" actionLabel="Ver todas" />
+       {/* ── Ocorrências recentes ── */}
+        <SectionHeader
+          title="Ocorrências Recentes"
+          actionLabel="Ver todas"
+          onAction={() => navigation.navigate('Ocorrencias')}
+        />
 
         <View style={styles.listGroupBottom}>
           {MOCK_OCORRENCIAS.map((o) => (
-            <TouchableOpacity key={o.id} style={styles.ocorrenciaCard} activeOpacity={0.8}>
+            <TouchableOpacity
+              key={o.id}
+              style={styles.ocorrenciaCard}
+              activeOpacity={0.8}
+              onPress={() => navigation.navigate('Ocorrencias')}
+            >
               <View style={styles.ocorrenciaIconWrap}>
                 <Ionicons name="location-outline" size={20} color={colors.primary} />
               </View>
@@ -253,7 +262,6 @@ export default function HomeScreen({ navigation }: Props) {
             </TouchableOpacity>
           ))}
         </View>
-
         <Footer />
       </ScrollView>
     </View>

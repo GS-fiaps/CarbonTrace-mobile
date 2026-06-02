@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import type { RootStackParamList } from '../../../App';
-import Footer from '../../components/footer/Footer';
+import Footer from '../../components/Footer/Footer';
 import { alertaService, ocorrenciaService, regiaoService } from '../../api/api';
 import { AlertaResponse, OcorrenciaResponse, RegiaoResponse } from '../../types/index';
 import {

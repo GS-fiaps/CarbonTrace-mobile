@@ -12,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import type { RootStackParamList } from '../../../App';
-import Footer from '../../components/footer/Footer';
+import Footer from '../../components/Footer/Footer';
 import { regiaoService } from '../../api/api';
 import { RegiaoResponse } from '../../types/index';
 import {

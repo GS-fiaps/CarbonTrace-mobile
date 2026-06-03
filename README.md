@@ -36,18 +36,18 @@ O **CarbonTrace Mobile** é o aplicativo React Native do sistema de monitorament
 
 ### 🎯 Funcionalidades
 
-- Login e cadastro de usuários
+- Login e cadastro de usuários com autenticação via banco de dados
 - Dashboard com estatísticas em tempo real
 - Listagem e detalhe de alertas com filtro por nível de criticidade
 - Listagem e detalhe de regiões monitoradas com filtro por estado
-- Registro e listagem de ocorrências em campo
+- Registro, listagem e detalhe de ocorrências em campo
 - Listagem de análises de desmatamento com filtro por status
-- Visualização de imagens satelitais com imagens locais simuladas
-- Listagem de satélites com estatísticas
-- Geração e listagem de relatórios ambientais
+- Visualização de imagens satelitais com imagens locais simuladas e filtro por satélite
+- Listagem de satélites com estatísticas de altitude média
+- Geração, listagem e detalhe de relatórios ambientais
 - Listagem de órgãos ambientais com filtro por tipo
-- Perfil do usuário com edição de dados
-- Ações rápidas para navegação entre módulos
+- Perfil do usuário com edição de dados e logout
+- Ações rápidas para navegação entre todos os módulos
 
 ---
 
@@ -56,33 +56,35 @@ O **CarbonTrace Mobile** é o aplicativo React Native do sistema de monitorament
 ```
 src/
 ├── api/
-│   └── api.ts                    # Serviços e integração com API Java
+│   └── api.ts                      # Serviços e integração com API Java
 ├── assets/
-│   └── img/                      # Imagens locais satelitais
+│   └── img/                        # Imagens locais satelitais
 ├── components/
-│   ├── AcoesRapidas/             # Componente de ações rápidas
-│   └── footer/                   # Componente de rodapé
+│   ├── AcoesRapidas/               # Componente de ações rápidas reutilizável
+│   └── footer/                     # Componente de rodapé reutilizável
 ├── screens/
-│   ├── Login/                    # Tela de login
-│   ├── Cadastro/                 # Tela de cadastro
-│   ├── Home/                     # Dashboard principal
-│   ├── Alertas/                  # Lista e detalhe de alertas
-│   ├── AlertaDetalhe/            # Detalhe do alerta
-│   ├── Regioes/                  # Lista de regiões
-│   ├── RegiaoDetalhe/            # Detalhe da região
-│   ├── Ocorrencias/              # Lista de ocorrências
-│   ├── NovaOcorrencia/           # Formulário de nova ocorrência
-│   ├── Analise/                  # Lista de análises
-│   ├── ImagensSatelitais/        # Lista de imagens satelitais
-│   ├── Satelites/                # Lista de satélites
-│   ├── Relatorios/               # Lista e criação de relatórios
-│   ├── OrgaosAmbientais/         # Lista de órgãos ambientais
-│   ├── Perfil/                   # Perfil do usuário
-│   └── EditarPerfil/             # Edição do perfil
+│   ├── Login/                      # Tela de login
+│   ├── Cadastro/                   # Tela de cadastro
+│   ├── Home/                       # Dashboard principal
+│   ├── Alertas/                    # Lista de alertas
+│   ├── AlertaDetalhe/              # Detalhe do alerta
+│   ├── Regioes/                    # Lista de regiões
+│   ├── RegiaoDetalhe/              # Detalhe da região
+│   ├── Ocorrencias/                # Lista de ocorrências
+│   ├── OcorrenciaDetalhe/          # Detalhe da ocorrência
+│   ├── NovaOcorrencia/             # Formulário de nova ocorrência
+│   ├── Analise/                    # Lista de análises
+│   ├── ImagensSatelitais/          # Lista de imagens satelitais
+│   ├── Satelites/                  # Lista de satélites
+│   ├── Relatorios/                 # Lista de relatórios
+│   ├── RelatorioDetalhe/           # Detalhe do relatório
+│   ├── OrgaosAmbientais/           # Lista de órgãos ambientais
+│   ├── Perfil/                     # Perfil do usuário
+│   └── EditarPerfil/               # Edição do perfil
 ├── theme/
-│   └── themes.ts                 # Design system (cores, tipografia, espaçamento)
+│   └── themes.ts                   # Design system (cores, tipografia, espaçamento)
 └── types/
-    └── index.ts                  # Tipos TypeScript da API
+    └── index.ts                    # Tipos TypeScript espelhando API Java
 ```
 
 ### Fluxo de Dados
@@ -91,28 +93,51 @@ src/
 Tela → Service (api.ts) → API Java (Railway) → Banco Oracle
 ```
 
+### Navegação
+
+```
+Login → Cadastro
+      ↓
+     Home ──────────────────────────────────────────┐
+      │                                             │
+      ├── Alertas → AlertaDetalhe                   │
+      ├── Regiões → RegiaoDetalhe → ImagensSatelitais│
+      ├── Ocorrências → OcorrenciaDetalhe            │
+      ├── Nova Ocorrência                            │
+      ├── Análises                                   │
+      ├── Imagens Satelitais                         │
+      ├── Satélites                                  │
+      ├── Relatórios → RelatorioDetalhe              │
+      ├── Novo Relatório                             │
+      ├── Órgãos Ambientais                          │
+      └── Perfil → Editar Perfil ───────────────────┘
+```
+
 ---
 
 ## 📱 Telas
 
-| Tela | Descrição |
-|---|---|
-| Login | Autenticação por e-mail cadastrado no banco |
-| Cadastro | Criação de nova conta com tipo de usuário |
-| Home | Dashboard com stats, alertas e ocorrências recentes |
-| Alertas | Lista com filtro por nível de criticidade |
-| AlertaDetalhe | Detalhes completos do alerta e análise vinculada |
-| Regiões | Lista com filtro por estado |
-| RegiaoDetalhe | Detalhes da região com coordenadas |
-| Ocorrências | Lista com filtro por região |
-| Nova Ocorrência | Formulário com máscara de data e seleção de região/usuário |
-| Análises | Lista com filtro por status de alerta |
-| Imagens Satelitais | Lista com imagens locais e filtro por satélite |
-| Satélites | Lista com estatísticas de altitude média |
-| Relatórios | Lista e criação de relatórios com período |
-| Órgãos Ambientais | Lista com filtro por tipo (Federal, Estadual, Municipal, ONG) |
-| Perfil | Dados do usuário logado com logout |
-| Editar Perfil | Edição de nome, email, tipo e senha |
+| # | Tela | Descrição | API |
+|---|---|---|---|
+| 1 | Login | Autenticação por e-mail cadastrado no banco | `GET /usuarios` |
+| 2 | Cadastro | Criação de nova conta com tipo de usuário | `POST /usuarios` |
+| 3 | Home | Dashboard com stats, alertas e ocorrências recentes | Múltiplos endpoints |
+| 4 | Alertas | Lista com filtro por nível de criticidade | `GET /alertas` |
+| 5 | AlertaDetalhe | Detalhes completos do alerta e análise vinculada | `GET /alertas/{id}` |
+| 6 | Regiões | Lista com filtro por estado | `GET /regioes` |
+| 7 | RegiaoDetalhe | Detalhes da região com coordenadas geográficas | `GET /regioes/{id}` |
+| 8 | Ocorrências | Lista com filtro por região | `GET /ocorrencias` |
+| 9 | OcorrenciaDetalhe | Detalhes completos da ocorrência e responsável | `GET /ocorrencias/{id}` |
+| 10 | Nova Ocorrência | Formulário com máscara de data DD/MM/AAAA | `POST /ocorrencias` |
+| 11 | Análises | Lista com filtro por status de alerta | `GET /analises` |
+| 12 | Imagens Satelitais | Lista com imagens locais e filtro por satélite | `GET /imagens-satelitais` |
+| 13 | Satélites | Lista com altitude e agência | `GET /satelites` |
+| 14 | Relatórios | Lista de relatórios gerados | `GET /relatorios` |
+| 15 | RelatorioDetalhe | Detalhes do relatório com período analisado | `GET /relatorios/{id}` |
+| 16 | Novo Relatório | Formulário com período de análise | `POST /relatorios` |
+| 17 | Órgãos Ambientais | Lista com filtro por tipo (Federal, Estadual, Municipal, ONG) | `GET /orgaos-ambientais` |
+| 18 | Perfil | Dados do usuário logado com logout | — |
+| 19 | Editar Perfil | Edição de nome, email, tipo e senha | `PUT /usuarios/{id}` |
 
 ---
 
@@ -123,7 +148,7 @@ Tela → Service (api.ts) → API Java (Railway) → Banco Oracle
 | React Native | 0.76 | Framework mobile |
 | Expo | SDK 54 | Plataforma de desenvolvimento |
 | TypeScript | 5.x | Tipagem estática |
-| React Navigation | 7.x | Navegação entre telas |
+| React Navigation | 7.x | Navegação entre telas (Stack) |
 | @expo/vector-icons | 15.x | Ícones (Ionicons) |
 | expo-status-bar | — | Barra de status |
 
@@ -135,7 +160,7 @@ Tela → Service (api.ts) → API Java (Railway) → Banco Oracle
 
 - [Node.js](https://nodejs.org) 18+
 - [Expo CLI](https://docs.expo.dev/get-started/installation/)
-- [Android Studio](https://developer.android.com/studio) ou dispositivo físico
+- [Android Studio](https://developer.android.com/studio) ou dispositivo físico Android
 - App **Expo Go** instalado no celular (opcional)
 
 ### 1. Clone o repositório
@@ -156,13 +181,13 @@ npm install
 No arquivo `src/api/api.ts` configure o `BASE_URL`:
 
 ```typescript
-// Emulador Android
+// ── Emulador Android
 const BASE_URL = 'http://10.0.2.2:8080';
 
-// Dispositivo físico (mesmo Wi-Fi)
+// ── Dispositivo físico (mesmo Wi-Fi)
 const BASE_URL = 'http://SEU_IP_LOCAL:8080';
 
-// Deploy Railway (produção)
+// ── Deploy Railway (produção)
 const BASE_URL = 'https://carbontrace-api-production.up.railway.app';
 ```
 
@@ -185,6 +210,18 @@ Use um e-mail cadastrado no banco de dados para fazer login:
 E-mail: carlos.silva@carbontrace.com
 Senha:  senha123
 ```
+
+---
+
+## 📌 Enums utilizados
+
+| Enum | Valores |
+|---|---|
+| TipoUsuario | `ADMIN` `ANALISTA` `FISCAL` |
+| TipoOrgao | `FEDERAL` `ESTADUAL` `MUNICIPAL` `ONG` |
+| StatusAlerta | `NORMAL` `ATENCAO` `CRITICO` `EMERGENCIA` |
+| NivelCriticidade | `BAIXO` `MEDIO` `ALTO` `CRITICO` |
+| StatusNotificacao | `PENDENTE` `ENVIADO` `CONFIRMADO` `FALHA` |
 
 ---
 

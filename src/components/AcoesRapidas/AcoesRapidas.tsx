@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
+  FlatList,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -38,24 +39,22 @@ const ACOES: AcaoRapida[] = [
   { icon: 'planet-outline',        label: 'Satélites',           bg: colors.primaryDark,  rota: 'Satelites' },
   { icon: 'document-text-outline', label: 'Relatórios',          bg: colors.warning,      rota: 'Relatorios' },
   { icon: 'location-outline',      label: 'Ocorrências',         bg: colors.danger,       rota: 'Ocorrencias' },
+  { icon: 'business-outline',      label: 'Órgãos\nAmbientais', bg: colors.success,      rota: 'OrgaosAmbientais' },
 ];
 
 export default function AcoesRapidas({ onNavigate }: AcoesRapidasProps) {
-  const linha1 = ACOES.slice(0, 4);
-  const linha2 = ACOES.slice(4);
-
   return (
     <View style={styles.wrap}>
-      <View style={styles.acoesGrid}>
-        {linha1.map((a) => (
-          <AcaoBtn key={a.label} acao={a} onNavigate={onNavigate} />
-        ))}
-      </View>
-      <View style={styles.acoesGrid}>
-        {linha2.map((a) => (
-          <AcaoBtn key={a.label} acao={a} onNavigate={onNavigate} />
-        ))}
-      </View>
+      <FlatList
+        data={ACOES}
+        keyExtractor={(a) => a.label}
+        numColumns={4}
+        scrollEnabled={false}
+        columnWrapperStyle={styles.acoesGrid}
+        renderItem={({ item }) => (
+          <AcaoBtn acao={item} onNavigate={onNavigate} />
+        )}
+      />
     </View>
   );
 }
@@ -86,14 +85,13 @@ function AcaoBtn({
 const styles = StyleSheet.create({
   wrap: {
     paddingHorizontal: layout.screenPaddingH,
-    rowGap: space.md,
   },
   acoesGrid: {
-    flexDirection: 'row',
-    columnGap: space.sm,
+    justifyContent: 'space-between',
+    marginBottom: space.md,
   },
   acaoBtn: {
-    width: '22%',
+    flex: 1,
     alignItems: 'center',
     rowGap: space.xs,
   },

@@ -24,7 +24,7 @@ import {
   space,
   typography,
 } from '../../theme/themes';
-import Footer from '../../components/footer/Footer';
+import Footer from '../../components/Footer/Footer';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 

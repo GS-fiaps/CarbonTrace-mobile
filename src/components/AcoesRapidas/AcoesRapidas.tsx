@@ -35,6 +35,7 @@ const ACOES: AcaoRapida[] = [
   { icon: 'map-outline',           label: 'Regiões',           bg: colors.accent,       rota: 'Regioes' },
   { icon: 'analytics-outline',     label: 'Análises',          bg: colors.primaryDark,  rota: 'Analises' },
   { icon: 'camera-outline',        label: 'Imagens\nSatelitais', bg: colors.info,        rota: 'ImagensSatelitais' },
+  { icon: 'planet-outline', label: 'Satélites', bg: colors.primaryDark, rota: 'Satelites' },
 ];
 
 export default function AcoesRapidas({ onNavigate }: AcoesRapidasProps) {

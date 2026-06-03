@@ -19,6 +19,8 @@ import SatelitesScreen from './src/screens/Satelites/SatelitesScreen';
 import RelatoriosScreen from './src/screens/Relatorios/RelatoriosScreen';
 import NovoRelatorioScreen from './src/screens/NovoRelatorio/NovoRelatorioScreen';
 import OrgaosAmbientaisScreen from './src/screens/OrgaoAmbiental/OrgaoAmbientalScreen';
+import OcorrenciaDetalheScreen from './src/screens/OcorrenciaDetalhe/OcorrenciaDetalheScreen';
+import RelatorioDetalheScreen from './src/screens/RelatorioDetalhe/RelatorioDetalheScreen';
 
 export type RootStackParamList = {
   Login:           undefined;
@@ -38,6 +40,8 @@ export type RootStackParamList = {
   Relatorios:    { usuarioId: number };
   NovoRelatorio: { usuarioId: number };
   OrgaosAmbientais: undefined;
+  RelatorioDetalhe:   { idRelatorio: number };
+  OcorrenciaDetalhe:  { idOcorrencia: number };
 };
 
 
@@ -54,19 +58,29 @@ export default function App() {
         <Stack.Screen name="Login"    component={LoginScreen} />
         <Stack.Screen name="Cadastro" component={CadastroScreen} />
         <Stack.Screen name="Home"     component={HomeScreen} />
+
         <Stack.Screen name="Alertas"  component={AlertasScreen} />
         <Stack.Screen name="AlertaDetalhe"     component={AlertaDetalheScreen} />
+
         <Stack.Screen name="Satelites" component={SatelitesScreen} />
         <Stack.Screen name="ImagensSatelitais" component={ImagensSatelitaisScreen} />
+        
         <Stack.Screen name="RegiaoDetalhe"     component={RegiaoDetalheScreen} />
         <Stack.Screen name="Regioes" component={RegioesScreen} />
+
         <Stack.Screen name="Ocorrencias"    component={OcorrenciasScreen} />
         <Stack.Screen name="NovaOcorrencia" component={NovaOcorrenciaScreen} />
+        <Stack.Screen name="OcorrenciaDetalhe" component={OcorrenciaDetalheScreen} />
+
         <Stack.Screen name="Analises" component={AnalisesScreen} />
+
         <Stack.Screen name="Perfil" component={PerfilScreen} />
         <Stack.Screen name="EditarPerfil" component={EditarPerfilScreen} />
+
         <Stack.Screen name="Relatorios"    component={RelatoriosScreen} />
+        <Stack.Screen name="RelatorioDetalhe"  component={RelatorioDetalheScreen} />
         <Stack.Screen name="NovoRelatorio" component={NovoRelatorioScreen} />
+
         <Stack.Screen name="OrgaosAmbientais" component={OrgaosAmbientaisScreen} />
       </Stack.Navigator>
     </NavigationContainer>

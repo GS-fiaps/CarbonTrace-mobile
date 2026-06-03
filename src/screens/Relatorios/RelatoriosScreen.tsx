@@ -31,9 +31,9 @@ function formatarData(data: string): string {
   return `${dia}/${mes}/${ano}`;
 }
 
-function RelatorioCard({ item }: { item: RelatorioResponse }) {
+function RelatorioCard({ item, onPress }: { item: RelatorioResponse; onPress: () => void }) {
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.8}>
+    <TouchableOpacity style={styles.card} activeOpacity={0.8} onPress={onPress}>
       {/* Ícone */}
       <View style={styles.cardIconWrap}>
         <Ionicons name="document-text-outline" size={26} color={colors.primary} />
@@ -187,7 +187,10 @@ export default function RelatoriosScreen({ navigation, route }: Props) {
         <FlatList
           data={relatorios}
           keyExtractor={(item) => String(item.idRelatorio)}
-          renderItem={({ item }) => <RelatorioCard item={item} />}
+          renderItem={({ item }) => (<RelatorioCard item={item}
+          onPress={() => navigation.navigate('RelatorioDetalhe', 
+          { idRelatorio: item.idRelatorio })}/>
+          )}
           contentContainerStyle={styles.lista}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={<Footer />}

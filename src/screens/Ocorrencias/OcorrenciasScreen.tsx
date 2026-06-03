@@ -65,12 +65,7 @@ function FiltroChip({
   );
 }
 
-function OcorrenciaCard({
-  item,
-  onPress,
-}: {
-  item: OcorrenciaResponse;
-  onPress: () => void;
+function OcorrenciaCard({item,onPress,}: {item: OcorrenciaResponse; onPress: () => void;
 }) {
   return (
     <TouchableOpacity style={styles.card} activeOpacity={0.8} onPress={onPress}>
@@ -244,9 +239,10 @@ export default function OcorrenciasScreen({ navigation }: Props) {
         <FlatList
           data={ocorrenciasFiltradas}
           keyExtractor={(item) => String(item.idOcorrencia)}
-          renderItem={({ item }) => (
-            <OcorrenciaCard item={item} onPress={() => {}} />
-          )}
+          renderItem={({ item }) => ( <OcorrenciaCard item={item}
+          onPress={() => navigation.navigate('OcorrenciaDetalhe',
+          { idOcorrencia: item.idOcorrencia })}/>
+        )}
           contentContainerStyle={styles.lista}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={<Footer />}

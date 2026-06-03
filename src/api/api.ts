@@ -265,6 +265,16 @@ export const relatorioService = {
   buscarPorId: async (id: number): Promise<RelatorioResponse> => {
     return get<RelatorioResponse>(`/relatorios/${id}`);
   },
+
+  criar: async (body: {
+    dataGeracao:   string;
+    titulo:        string;
+    periodoInicio: string;
+    periodoFim:    string;
+    usuarioId:     number;
+  }): Promise<RelatorioResponse> => {
+    return post<typeof body, RelatorioResponse>('/relatorios', body);
+  },
 };
 
 // ─────────────────────────────────────────────

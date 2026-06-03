@@ -16,6 +16,8 @@ import AlertaDetalheScreen from './src/screens/AlertaDetalhe/AlertaDetalheScree'
 import RegiaoDetalheScreen from './src/screens/RegiaoDetalhe/RegiaoDetalheScreen';
 import ImagensSatelitaisScreen from './src/screens/ImagensSatelitais/ImagensSatelitais';
 import SatelitesScreen from './src/screens/Satelites/SatelitesScreen';
+import RelatoriosScreen from './src/screens/Relatorios/RelatoriosScreen';
+import NovoRelatorioScreen from './src/screens/NovoRelatorio/NovoRelatorioScreen';
 
 export type RootStackParamList = {
   Login:           undefined;
@@ -31,7 +33,9 @@ export type RootStackParamList = {
   ImagensSatelitais: undefined;          
   Perfil:          { usuario: UsuarioResponse };
   EditarPerfil:    { usuario: UsuarioResponse };
-  Satelites:        undefined; 
+  Satelites:        undefined;
+  Relatorios:    { usuarioId: number };
+  NovoRelatorio: { usuarioId: number };
 };
 
 
@@ -59,6 +63,8 @@ export default function App() {
         <Stack.Screen name="Analises" component={AnalisesScreen} />
         <Stack.Screen name="Perfil" component={PerfilScreen} />
         <Stack.Screen name="EditarPerfil" component={EditarPerfilScreen} />
+        <Stack.Screen name="Relatorios"    component={RelatoriosScreen} />
+        <Stack.Screen name="NovoRelatorio" component={NovoRelatorioScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

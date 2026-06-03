@@ -255,7 +255,14 @@ export default function HomeScreen({ navigation, route }: Props) {
 
         {/* ── Ações rápidas ── */}
         <SectionHeader title="Ações Rápidas" />
-        <AcoesRapidas onNavigate={(rota) => navigation.navigate(rota)} />
+        <AcoesRapidas onNavigate={(rota) => {
+           if (rota === 'Relatorios') {
+             navigation.navigate('Relatorios', { usuarioId: usuario.idUsuario });
+           } else {
+             navigation.navigate(rota as any);
+           }
+          }}
+          />
 
         {/* ── Ocorrências recentes ── */}
         <SectionHeader

@@ -10,6 +10,7 @@
 
 - [👥 Integrantes](#-integrantes)
 - [📋 Sobre o App](#-sobre-o-app)
+- [🌿 Cálculo de Carbono](#-cálculo-de-carbono)
 - [🏗️ Arquitetura](#️-arquitetura)
 - [📱 Telas](#-telas)
 - [⚙️ Tecnologias](#️-tecnologias)
@@ -37,23 +38,40 @@ O **CarbonTrace Mobile** é o aplicativo React Native do sistema de monitorament
 ### 🎯 Funcionalidades
 
 - Login e cadastro de usuários com autenticação via banco de dados
-- Dashboard com estatísticas em tempo real
+- Dashboard com estatísticas em tempo real e estimativa de CO₂
 - Listagem e detalhe de alertas com filtro por nível de criticidade
+- **Emissão manual de alertas** a partir de análises satelitais
 - Listagem e detalhe de regiões monitoradas com filtro por estado
 - Registro, listagem e detalhe de ocorrências em campo
-- Listagem de análises de desmatamento com filtro por status
-- Visualização de imagens satelitais com imagens locais simuladas e filtro por satélite
-- Listagem de satélites com estatísticas de altitude média
-- Geração, listagem e detalhe de relatórios ambientais
+- **Registro de novas análises satelitais** com preview automático de status e carbono
+- Listagem e detalhe de análises com filtro por status e **emissão de alerta integrada**
+- Visualização de imagens satelitais com filtro por satélite
+- Listagem de satélites com estatísticas
+- Geração, listagem e detalhe de relatórios ambientais com cálculo de CO₂ do período
 - Listagem de órgãos ambientais com filtro por tipo
 - Perfil do usuário com edição de dados e logout
 - Ações rápidas para navegação entre todos os módulos
 
 ---
 
-## 🏗️ Arquitetura
+## 🌿 Cálculo de Carbono
 
-```
+O CarbonTrace rastreia não apenas o desmatamento, mas o impacto ambiental em toneladas de CO₂ estimadas liberadas. O cálculo segue a metodologia do INPE:
+CO₂ estimado = área_desmatada_km² × 100 ha/km² × 150 tC/ha
+= área_desmatada_km² × 15.000 toneladas
+
+| Tela | Como aparece |
+|---|---|
+| Home | Total de CO₂ de todas as ocorrências registradas |
+| Ocorrência Detalhe | CO₂ da ocorrência específica em destaque |
+| Análises | CO₂ por análise na lista + total no resumo |
+| Análise Detalhe | CO₂ da análise com área em hectares |
+| Relatório Detalhe | CO₂ total das análises do período do relatório |
+| Nova Análise | Preview em tempo real antes de salvar |
+
+---
+
+## 🏗️ Arquitetura
 src/
 ├── api/
 │   └── api.ts                      # Serviços e integração com API Java
@@ -61,57 +79,66 @@ src/
 │   └── img/                        # Imagens locais satelitais
 ├── components/
 │   ├── AcoesRapidas/               # Componente de ações rápidas reutilizável
-│   └── footer/                     # Componente de rodapé reutilizável
+│   └── footer/                     # Componente de rodapé
 ├── screens/
-│   ├── Login/                      # Tela de login
-│   ├── Cadastro/                   # Tela de cadastro
-│   ├── Home/                       # Dashboard principal
-│   ├── Alertas/                    # Lista de alertas
-│   ├── AlertaDetalhe/              # Detalhe do alerta
-│   ├── Regioes/                    # Lista de regiões
-│   ├── RegiaoDetalhe/              # Detalhe da região
-│   ├── Ocorrencias/                # Lista de ocorrências
-│   ├── OcorrenciaDetalhe/          # Detalhe da ocorrência
-│   ├── NovaOcorrencia/             # Formulário de nova ocorrência
-│   ├── Analise/                    # Lista de análises
-│   ├── ImagensSatelitais/          # Lista de imagens satelitais
-│   ├── Satelites/                  # Lista de satélites
-│   ├── Relatorios/                 # Lista de relatórios
-│   ├── RelatorioDetalhe/           # Detalhe do relatório
-│   ├── OrgaosAmbientais/           # Lista de órgãos ambientais
-│   ├── Perfil/                     # Perfil do usuário
-│   └── EditarPerfil/               # Edição do perfil
+│   ├── Login/
+│   ├── Cadastro/
+│   ├── Home/
+│   ├── Alertas/                    # Lista + FAB novo alerta
+│   ├── AlertaDetalhe/
+│   ├── NovoAlerta/                 # Formulário de novo alerta
+│   ├── Regioes/
+│   ├── RegiaoDetalhe/
+│   ├── Ocorrencias/
+│   ├── OcorrenciaDetalhe/          # Com cálculo de CO₂
+│   ├── NovaOcorrencia/
+│   ├── Analise/                    # Lista + FAB nova análise
+│   ├── AnaliseDetalhe/             # Com CO₂ e botão emitir alerta
+│   ├── NovaAnalise/                # Formulário com preview de status e CO₂
+│   ├── ImagensSatelitais/
+│   ├── Satelites/
+│   ├── Relatorios/
+│   ├── RelatorioDetalhe/           # Com CO₂ do período
+│   ├── NovoRelatorio/
+│   ├── OrgaosAmbientais/
+│   ├── Perfil/
+│   └── EditarPerfil/
 ├── theme/
-│   └── themes.ts                   # Design system (cores, tipografia, espaçamento)
+│   └── themes.ts
 └── types/
-    └── index.ts                    # Tipos TypeScript espelhando API Java
-```
+└── index.ts
 
 ### Fluxo de Dados
-
-```
 Tela → Service (api.ts) → API Java (Railway) → Banco Oracle
-```
+
+### Fluxo Principal do Sistema
+Satélite captura imagem
+↓
+Nova Análise → calcula status e CO₂ automaticamente
+↓
+Status ATENCAO/CRITICO/EMERGENCIA?
+↓
+Emitir Alerta (manual via AnaliseDetalhe ou NovoAlerta)
+↓
+Órgãos Ambientais notificados
 
 ### Navegação
-
-```
-Login → Cadastro
-      ↓
-     Home ──────────────────────────────────────────┐
-      │                                             │
-      ├── Alertas → AlertaDetalhe                   │
-      ├── Regiões → RegiaoDetalhe → ImagensSatelitais│
-      ├── Ocorrências → OcorrenciaDetalhe            │
-      ├── Nova Ocorrência                            │
-      ├── Análises                                   │
-      ├── Imagens Satelitais                         │
-      ├── Satélites                                  │
-      ├── Relatórios → RelatorioDetalhe              │
-      ├── Novo Relatório                             │
-      ├── Órgãos Ambientais                          │
-      └── Perfil → Editar Perfil ───────────────────┘
-```
+Login ──→ Cadastro
+↓
+Home
+├── Alertas ──→ AlertaDetalhe
+│         └──→ NovoAlerta
+├── Regiões ──→ RegiaoDetalhe
+├── Ocorrências ──→ OcorrenciaDetalhe
+│             └──→ NovaOcorrencia
+├── Análises ──→ AnaliseDetalhe ──→ [Emitir Alerta]
+│           └──→ NovaAnalise
+├── Imagens Satelitais
+├── Satélites
+├── Relatórios ──→ RelatorioDetalhe
+│             └──→ NovoRelatorio
+├── Órgãos Ambientais
+└── Perfil ──→ EditarPerfil
 
 ---
 
@@ -119,25 +146,28 @@ Login → Cadastro
 
 | # | Tela | Descrição | API |
 |---|---|---|---|
-| 1 | Login | Autenticação por e-mail cadastrado no banco | `GET /usuarios` |
-| 2 | Cadastro | Criação de nova conta com tipo de usuário | `POST /usuarios` |
-| 3 | Home | Dashboard com stats, alertas e ocorrências recentes | Múltiplos endpoints |
-| 4 | Alertas | Lista com filtro por nível de criticidade | `GET /alertas` |
-| 5 | AlertaDetalhe | Detalhes completos do alerta e análise vinculada | `GET /alertas/{id}` |
-| 6 | Regiões | Lista com filtro por estado | `GET /regioes` |
-| 7 | RegiaoDetalhe | Detalhes da região com coordenadas geográficas | `GET /regioes/{id}` |
-| 8 | Ocorrências | Lista com filtro por região | `GET /ocorrencias` |
-| 9 | OcorrenciaDetalhe | Detalhes completos da ocorrência e responsável | `GET /ocorrencias/{id}` |
-| 10 | Nova Ocorrência | Formulário com máscara de data DD/MM/AAAA | `POST /ocorrencias` |
-| 11 | Análises | Lista com filtro por status de alerta | `GET /analises` |
-| 12 | Imagens Satelitais | Lista com imagens locais e filtro por satélite | `GET /imagens-satelitais` |
-| 13 | Satélites | Lista com altitude e agência | `GET /satelites` |
-| 14 | Relatórios | Lista de relatórios gerados | `GET /relatorios` |
-| 15 | RelatorioDetalhe | Detalhes do relatório com período analisado | `GET /relatorios/{id}` |
-| 16 | Novo Relatório | Formulário com período de análise | `POST /relatorios` |
-| 17 | Órgãos Ambientais | Lista com filtro por tipo (Federal, Estadual, Municipal, ONG) | `GET /orgaos-ambientais` |
-| 18 | Perfil | Dados do usuário logado com logout | — |
-| 19 | Editar Perfil | Edição de nome, email, tipo e senha | `PUT /usuarios/{id}` |
+| 1 | Login | Autenticação por e-mail | `GET /usuarios` |
+| 2 | Cadastro | Criação de conta com tipo de usuário | `POST /usuarios` |
+| 3 | Home | Dashboard com stats, CO₂ total e recentes | Múltiplos endpoints |
+| 4 | Alertas | Lista com filtro por criticidade | `GET /alertas` |
+| 5 | AlertaDetalhe | Detalhes completos do alerta | `GET /alertas/{id}` |
+| 6 | NovoAlerta | Formulário com seleção de análise e nível auto | `POST /alertas` |
+| 7 | Regiões | Lista com filtro por estado | `GET /regioes` |
+| 8 | RegiaoDetalhe | Detalhes com coordenadas geográficas | `GET /regioes/{id}` |
+| 9 | Ocorrências | Lista com filtro por região | `GET /ocorrencias` |
+| 10 | OcorrenciaDetalhe | Detalhes + CO₂ estimado da área | `GET /ocorrencias/{id}` |
+| 11 | Nova Ocorrência | Formulário com máscara de data | `POST /ocorrencias` |
+| 12 | Análises | Lista com filtro, CO₂ por análise e total | `GET /analises` |
+| 13 | AnaliseDetalhe | Detalhes, CO₂ e botão emitir alerta | `GET /analises/{id}` |
+| 14 | Nova Análise | Formulário com preview de status e CO₂ | `POST /analises` |
+| 15 | Imagens Satelitais | Lista com imagens locais | `GET /imagens-satelitais` |
+| 16 | Satélites | Lista com altitude e agência | `GET /satelites` |
+| 17 | Relatórios | Lista de relatórios gerados | `GET /relatorios` |
+| 18 | RelatorioDetalhe | Detalhes + CO₂ total do período | `GET /relatorios/{id}` |
+| 19 | Novo Relatório | Formulário com período de análise | `POST /relatorios` |
+| 20 | Órgãos Ambientais | Lista com filtro por tipo | `GET /orgaos-ambientais` |
+| 21 | Perfil | Dados do usuário logado com logout | — |
+| 22 | Editar Perfil | Edição de nome, email, tipo e senha | `PUT /usuarios/{id}` |
 
 ---
 
@@ -151,6 +181,18 @@ Login → Cadastro
 | React Navigation | 7.x | Navegação entre telas (Stack) |
 | @expo/vector-icons | 15.x | Ícones (Ionicons) |
 | expo-status-bar | — | Barra de status |
+
+---
+
+## 📌 Enums utilizados
+
+| Enum | Valores |
+|---|---|
+| TipoUsuario | `ADMIN` `ANALISTA` `FISCAL` |
+| TipoOrgao | `FEDERAL` `ESTADUAL` `MUNICIPAL` `ONG` |
+| StatusAlerta | `NORMAL` `ATENCAO` `CRITICO` `EMERGENCIA` |
+| NivelCriticidade | `BAIXO` `MEDIO` `ALTO` `CRITICO` |
+| StatusNotificacao | `PENDENTE` `ENVIADO` `CONFIRMADO` `FALHA` |
 
 ---
 
@@ -181,11 +223,6 @@ npm install
 No arquivo `src/api/api.ts` configure o `BASE_URL`:
 
 ```typescript
-// ── Emulador Android
-const BASE_URL = 'http://10.0.2.2:8080';
-
-// ── Dispositivo físico (mesmo Wi-Fi)
-const BASE_URL = 'http://SEU_IP_LOCAL:8080';
 
 // ── Deploy Railway (produção)
 const BASE_URL = 'https://carbontrace-api-production.up.railway.app';
@@ -203,25 +240,8 @@ Escolha a plataforma:
 - Escaneie o QR Code com o Expo Go (dispositivo físico)
 
 ### 5. Credenciais de teste
-
-Use um e-mail cadastrado no banco de dados para fazer login:
-
-```
 E-mail: carlos.silva@carbontrace.com
 Senha:  senha123
-```
-
----
-
-## 📌 Enums utilizados
-
-| Enum | Valores |
-|---|---|
-| TipoUsuario | `ADMIN` `ANALISTA` `FISCAL` |
-| TipoOrgao | `FEDERAL` `ESTADUAL` `MUNICIPAL` `ONG` |
-| StatusAlerta | `NORMAL` `ATENCAO` `CRITICO` `EMERGENCIA` |
-| NivelCriticidade | `BAIXO` `MEDIO` `ALTO` `CRITICO` |
-| StatusNotificacao | `PENDENTE` `ENVIADO` `CONFIRMADO` `FALHA` |
 
 ---
 

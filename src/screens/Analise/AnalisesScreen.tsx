@@ -35,19 +35,20 @@ function formatarData(data: string): string {
   return `${dia}/${mes}/${ano}`;
 }
 
+function formatarCarbono(areaKm2: number): string {
+  const ton = areaKm2 * 15000;
+  if (ton >= 1_000_000) return (ton / 1_000_000).toFixed(2) + ' Mt CO₂';
+  if (ton >= 1_000)     return (ton / 1_000).toFixed(1)     + ' kt CO₂';
+  return ton.toLocaleString('pt-BR') + ' t CO₂';
+}
+
 const FILTROS: FiltroStatus[] = ['TODOS', 'EMERGENCIA', 'CRITICO', 'ATENCAO', 'NORMAL'];
 
 // ─── componentes internos ────────────────────
 function FiltroChip({
-  label,
-  ativo,
-  cor,
-  onPress,
+  label, ativo, cor, onPress,
 }: {
-  label: string;
-  ativo: boolean;
-  cor: string;
-  onPress: () => void;
+  label: string; ativo: boolean; cor: string; onPress: () => void;
 }) {
   return (
     <TouchableOpacity
@@ -70,11 +71,12 @@ function FiltroChip({
   );
 }
 
-function AnaliseCard({ item }: { item: AnaliseResponse }) {
+// ── recebe onPress para navegação ───────
+function AnaliseCard({ item, onPress }: { item: AnaliseResponse; onPress: () => void }) {
   const cor = statusColorMap[item.statusAlerta] ?? colors.textMuted;
 
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.8}>
+    <TouchableOpacity style={styles.card} activeOpacity={0.8} onPress={onPress}>
       {/* Barra lateral colorida */}
       <View style={[styles.cardAccent, { backgroundColor: cor }]} />
 
@@ -93,9 +95,7 @@ function AnaliseCard({ item }: { item: AnaliseResponse }) {
         <View style={styles.cardMetaRow}>
           <View style={styles.cardMeta}>
             <Ionicons name="map-outline" size={13} color={colors.textMuted} />
-            <Text style={styles.cardMetaText} numberOfLines={1}>
-              {item.regiaoNome}
-            </Text>
+            <Text style={styles.cardMetaText} numberOfLines={1}>{item.regiaoNome}</Text>
           </View>
           <View style={styles.cardMeta}>
             <Ionicons name="planet-outline" size={13} color={colors.textMuted} />
@@ -120,6 +120,14 @@ function AnaliseCard({ item }: { item: AnaliseResponse }) {
           <Ionicons name="camera-outline" size={13} color={colors.textMuted} />
           <Text style={styles.cardMetaText}>
             Imagem capturada em {formatarData(item.dataCapturaImagem)}
+          </Text>
+        </View>
+
+        {/* ── linha de carbono ── */}
+        <View style={styles.carbonoRow}>
+          <Ionicons name="leaf-outline" size={13} color={colors.success} />
+          <Text style={styles.carbonoText}>
+            {formatarCarbono(item.areaDesmatadaKm2)} estimados
           </Text>
         </View>
       </View>
@@ -149,9 +157,7 @@ export default function AnalisesScreen({ navigation }: Props) {
     }
   }
 
-  useEffect(() => {
-    carregar();
-  }, []);
+  useEffect(() => { carregar(); }, []);
 
   const analisesFiltradas =
     filtro === 'TODOS'
@@ -164,6 +170,9 @@ export default function AnalisesScreen({ navigation }: Props) {
   const totalAreaDesmatada = analises
     .reduce((acc, a) => acc + a.areaDesmatadaKm2, 0)
     .toFixed(1);
+
+  // ── carbono total ───────────────────
+  const carbonoTotalTon = analises.reduce((acc, a) => acc + a.areaDesmatadaKm2, 0) * 15000;
 
   return (
     <View style={styles.root}>
@@ -178,7 +187,6 @@ export default function AnalisesScreen({ navigation }: Props) {
         >
           <Ionicons name="arrow-back" size={22} color={colors.textOnDark} />
         </TouchableOpacity>
-
         <View>
           <Text style={styles.headerTitle}>Análises</Text>
           <Text style={styles.headerSubtitle}>
@@ -188,7 +196,6 @@ export default function AnalisesScreen({ navigation }: Props) {
             }
           </Text>
         </View>
-
         <View style={styles.headerIcon}>
           <Ionicons name="analytics-outline" size={22} color={colors.textOnDark} />
         </View>
@@ -215,22 +222,38 @@ export default function AnalisesScreen({ navigation }: Props) {
 
       {/* ── Resumo ── */}
       {!loading && !erro && (
-        <View style={styles.resumoRow}>
-          <View style={styles.resumoCard}>
-            <Text style={styles.resumoValor}>{analises.length}</Text>
-            <Text style={styles.resumoLabel}>Total</Text>
+        <>
+          <View style={styles.resumoRow}>
+            <View style={styles.resumoCard}>
+              <Text style={styles.resumoValor}>{analises.length}</Text>
+              <Text style={styles.resumoLabel}>Total</Text>
+            </View>
+            <View style={styles.resumoCard}>
+              <Text style={styles.resumoValor}>{totalAreaDesmatada}</Text>
+              <Text style={styles.resumoLabel}>km² desmatados</Text>
+            </View>
+            <View style={styles.resumoCard}>
+              <Text style={styles.resumoValor}>
+                {new Set(analises.map((a) => a.regiaoNome)).size}
+              </Text>
+              <Text style={styles.resumoLabel}>Regiões</Text>
+            </View>
           </View>
-          <View style={styles.resumoCard}>
-            <Text style={styles.resumoValor}>{totalAreaDesmatada}</Text>
-            <Text style={styles.resumoLabel}>km² desmatados</Text>
+
+          {/* ── card de carbono total ── */}
+          <View style={styles.carbonoResumoCard}>
+            <View style={styles.carbonoResumoIcon}>
+              <Ionicons name="leaf" size={18} color={colors.success} />
+            </View>
+            <View style={styles.carbonoResumoTexts}>
+              <Text style={styles.carbonoResumoLabel}>CO₂ estimado total das análises</Text>
+              <Text style={styles.carbonoResumoValor}>
+                {formatarCarbono(carbonoTotalTon / 15000)}
+              </Text>
+            </View>
+            <Text style={styles.carbonoResumoSub}>Ref. INPE</Text>
           </View>
-          <View style={styles.resumoCard}>
-            <Text style={styles.resumoValor}>
-              {new Set(analises.map((a) => a.regiaoNome)).size}
-            </Text>
-            <Text style={styles.resumoLabel}>Regiões</Text>
-          </View>
-        </View>
+        </>
       )}
 
       {/* ── Conteúdo ── */}
@@ -260,7 +283,12 @@ export default function AnalisesScreen({ navigation }: Props) {
         <FlatList
           data={analisesFiltradas}
           keyExtractor={(item) => String(item.idAnalise)}
-          renderItem={({ item }) => <AnaliseCard item={item} />}
+          renderItem={({ item }) => (
+            <AnaliseCard
+              item={item}
+              onPress={() => navigation.navigate('AnaliseDetalhe', { idAnalise: item.idAnalise })}
+            />
+          )}
           contentContainerStyle={styles.lista}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={<Footer />}
@@ -272,10 +300,7 @@ export default function AnalisesScreen({ navigation }: Props) {
 
 // ─── estilos ─────────────────────────────────
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
+  root:               { flex: 1, backgroundColor: colors.background },
   header: {
     backgroundColor: colors.primaryDark,
     paddingTop: space.xxl,
@@ -288,12 +313,10 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: radius['2xl'],
   },
   backBtn: {
-    width: 36,
-    height: 36,
+    width: 36, height: 36,
     borderRadius: radius.full,
     backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center', justifyContent: 'center',
   },
   headerTitle: {
     fontSize: typography.h2.fontSize,
@@ -309,17 +332,12 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   headerIcon: {
-    width: 36,
-    height: 36,
+    width: 36, height: 36,
     borderRadius: radius.full,
     backgroundColor: colors.primaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center', justifyContent: 'center',
   },
-  filtrosWrap: {
-    backgroundColor: colors.surface,
-    ...shadows.sm,
-  },
+  filtrosWrap:   { backgroundColor: colors.surface, ...shadows.sm },
   filtrosScroll: {
     paddingHorizontal: layout.screenPaddingH,
     paddingVertical: space.sm,
@@ -340,7 +358,8 @@ const styles = StyleSheet.create({
   resumoRow: {
     flexDirection: 'row',
     paddingHorizontal: layout.screenPaddingH,
-    paddingVertical: space.md,
+    paddingTop: space.md,
+    paddingBottom: space.xs,
     columnGap: space.sm,
   },
   resumoCard: {
@@ -363,6 +382,55 @@ const styles = StyleSheet.create({
     marginTop: 2,
     textAlign: 'center',
   },
+  carbonoResumoCard: {
+    marginHorizontal: layout.screenPaddingH,
+    marginBottom: space.xs,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.success,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: space.sm,
+    ...shadows.xs,
+  },
+  carbonoResumoIcon: {
+    width: 34, height: 34,
+    borderRadius: radius.sm,
+    backgroundColor: colors.success + '22',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  carbonoResumoTexts: { flex: 1, rowGap: 2 },
+  carbonoResumoLabel: {
+    fontSize: typography.caption.fontSize,
+    fontWeight: typography.caption.fontWeight,
+    color: colors.textSecondary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  carbonoResumoValor: {
+    fontSize: typography.h4.fontSize,
+    fontWeight: '800',
+    color: colors.success,
+  },
+  carbonoResumoSub: {
+    fontSize: 10,
+    color: colors.textMuted,
+  },
+  carbonoRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: 4,
+    marginTop: 2,
+  },
+  carbonoText: {
+    fontSize: typography.caption.fontSize,
+    fontWeight: '600',
+    color: colors.success,
+  },
+
   lista: {
     paddingHorizontal: layout.screenPaddingH,
     rowGap: space.sm,
@@ -376,67 +444,24 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...shadows.sm,
   },
-  cardAccent: {
-    width: 5,
-    alignSelf: 'stretch',
-  },
-  cardBody: {
-    flex: 1,
-    padding: space.md,
-    rowGap: space.xs,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  statusBadge: {
-    paddingHorizontal: space.sm,
-    paddingVertical: 3,
-    borderRadius: radius.full,
-  },
-  statusBadgeText: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.5,
-  },
-  cardData: {
-    fontSize: typography.caption.fontSize,
-    fontWeight: typography.caption.fontWeight,
-    color: colors.textMuted,
-  },
-  cardMetaRow: {
-    flexDirection: 'row',
-    columnGap: space.md,
-  },
-  cardMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    columnGap: 4,
-  },
-  cardMetaText: {
-    fontSize: typography.caption.fontSize,
-    fontWeight: typography.caption.fontWeight,
-    color: colors.textMuted,
-  },
+  cardAccent:  { width: 5, alignSelf: 'stretch' },
+  cardBody:    { flex: 1, padding: space.md, rowGap: space.xs },
+  cardHeader:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  statusBadge: { paddingHorizontal: space.sm, paddingVertical: 3, borderRadius: radius.full },
+  statusBadgeText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
+  cardData:    { fontSize: typography.caption.fontSize, fontWeight: typography.caption.fontWeight, color: colors.textMuted },
+  cardMetaRow: { flexDirection: 'row', columnGap: space.md },
+  cardMeta:    { flexDirection: 'row', alignItems: 'center', columnGap: 4 },
+  cardMetaText: { fontSize: typography.caption.fontSize, fontWeight: typography.caption.fontWeight, color: colors.textMuted },
+
   emptyWrap: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center', justifyContent: 'center',
     paddingHorizontal: layout.screenPaddingH,
     rowGap: space.sm,
   },
-  emptyTitle: {
-    fontSize: typography.h3.fontSize,
-    fontWeight: typography.h3.fontWeight,
-    color: colors.textPrimary,
-  },
-  emptySubtitle: {
-    fontSize: typography.bodySmall.fontSize,
-    fontWeight: typography.bodySmall.fontWeight,
-    color: colors.textSecondary,
-    textAlign: 'center',
-  },
+  emptyTitle:    { fontSize: typography.h3.fontSize, fontWeight: typography.h3.fontWeight, color: colors.textPrimary },
+  emptySubtitle: { fontSize: typography.bodySmall.fontSize, fontWeight: typography.bodySmall.fontWeight, color: colors.textSecondary, textAlign: 'center' },
   btnRecarregar: {
     marginTop: space.sm,
     paddingHorizontal: space.lg,
@@ -444,9 +469,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryDark,
     borderRadius: radius.lg,
   },
-  btnRecarregarText: {
-    fontSize: typography.button.fontSize,
-    fontWeight: typography.button.fontWeight,
-    color: colors.textOnDark,
-  },
+  btnRecarregarText: { fontSize: typography.button.fontSize, fontWeight: typography.button.fontWeight, color: colors.textOnDark },
 });

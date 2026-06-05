@@ -21,29 +21,30 @@ import NovoRelatorioScreen from './src/screens/NovoRelatorio/NovoRelatorioScreen
 import OrgaosAmbientaisScreen from './src/screens/OrgaoAmbiental/OrgaoAmbientalScreen';
 import OcorrenciaDetalheScreen from './src/screens/OcorrenciaDetalhe/OcorrenciaDetalheScreen';
 import RelatorioDetalheScreen from './src/screens/RelatorioDetalhe/RelatorioDetalheScreen';
+import AnaliseDetalheScreen from './src/screens/AnaliseDetalhe/AnaliseDetalheScreen';
 
 export type RootStackParamList = {
-  Login:           undefined;
-  Cadastro:        undefined;
-  Home:            { usuario: UsuarioResponse };
-  Alertas:         undefined;
-  AlertaDetalhe:   { idAlerta: number };     
-  Regioes:         undefined;
-  RegiaoDetalhe:   { idRegiao: number };  
-  Ocorrencias:     undefined;
-  NovaOcorrencia:  undefined;
-  Analises:        undefined;
-  ImagensSatelitais: undefined;          
-  Perfil:          { usuario: UsuarioResponse };
-  EditarPerfil:    { usuario: UsuarioResponse };
-  Satelites:        undefined;
-  Relatorios:    { usuarioId: number };
-  NovoRelatorio: { usuarioId: number };
-  OrgaosAmbientais: undefined;
-  RelatorioDetalhe:   { idRelatorio: number };
+  Login:              undefined;
+  Cadastro:           undefined;
+  Home:               { usuario: UsuarioResponse };
+  Alertas:            undefined;
+  AlertaDetalhe:      { idAlerta: number };
+  Regioes:            undefined;
+  RegiaoDetalhe:      { idRegiao: number };
+  Ocorrencias:        undefined;
+  NovaOcorrencia:     undefined;
   OcorrenciaDetalhe:  { idOcorrencia: number };
+  Analises:           undefined;
+  AnaliseDetalhe:     { idAnalise: number };
+  ImagensSatelitais:  undefined;
+  Perfil:             { usuario: UsuarioResponse };
+  EditarPerfil:       { usuario: UsuarioResponse };
+  Satelites:          undefined;
+  Relatorios:         { usuarioId: number };
+  NovoRelatorio:      { usuarioId: number };
+  RelatorioDetalhe:   { idRelatorio: number };
+  OrgaosAmbientais:   undefined;
 };
-
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -59,27 +60,28 @@ export default function App() {
         <Stack.Screen name="Cadastro" component={CadastroScreen} />
         <Stack.Screen name="Home"     component={HomeScreen} />
 
-        <Stack.Screen name="Alertas"  component={AlertasScreen} />
-        <Stack.Screen name="AlertaDetalhe"     component={AlertaDetalheScreen} />
+        <Stack.Screen name="Alertas"       component={AlertasScreen} />
+        <Stack.Screen name="AlertaDetalhe" component={AlertaDetalheScreen} />
 
-        <Stack.Screen name="Satelites" component={SatelitesScreen} />
+        <Stack.Screen name="Satelites"        component={SatelitesScreen} />
         <Stack.Screen name="ImagensSatelitais" component={ImagensSatelitaisScreen} />
-        
-        <Stack.Screen name="RegiaoDetalhe"     component={RegiaoDetalheScreen} />
-        <Stack.Screen name="Regioes" component={RegioesScreen} />
 
-        <Stack.Screen name="Ocorrencias"    component={OcorrenciasScreen} />
-        <Stack.Screen name="NovaOcorrencia" component={NovaOcorrenciaScreen} />
+        <Stack.Screen name="Regioes"       component={RegioesScreen} />
+        <Stack.Screen name="RegiaoDetalhe" component={RegiaoDetalheScreen} />
+
+        <Stack.Screen name="Ocorrencias"       component={OcorrenciasScreen} />
+        <Stack.Screen name="NovaOcorrencia"    component={NovaOcorrenciaScreen} />
         <Stack.Screen name="OcorrenciaDetalhe" component={OcorrenciaDetalheScreen} />
 
-        <Stack.Screen name="Analises" component={AnalisesScreen} />
+        <Stack.Screen name="Analises"      component={AnalisesScreen} />
+        <Stack.Screen name="AnaliseDetalhe"   component={AnaliseDetalheScreen} />
 
-        <Stack.Screen name="Perfil" component={PerfilScreen} />
+        <Stack.Screen name="Perfil"       component={PerfilScreen} />
         <Stack.Screen name="EditarPerfil" component={EditarPerfilScreen} />
 
-        <Stack.Screen name="Relatorios"    component={RelatoriosScreen} />
-        <Stack.Screen name="RelatorioDetalhe"  component={RelatorioDetalheScreen} />
-        <Stack.Screen name="NovoRelatorio" component={NovoRelatorioScreen} />
+        <Stack.Screen name="Relatorios"      component={RelatoriosScreen} />
+        <Stack.Screen name="RelatorioDetalhe" component={RelatorioDetalheScreen} />
+        <Stack.Screen name="NovoRelatorio"   component={NovoRelatorioScreen} />
 
         <Stack.Screen name="OrgaosAmbientais" component={OrgaosAmbientaisScreen} />
       </Stack.Navigator>

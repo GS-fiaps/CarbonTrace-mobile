@@ -22,27 +22,37 @@ import OrgaosAmbientaisScreen from './src/screens/OrgaoAmbiental/OrgaoAmbientalS
 import OcorrenciaDetalheScreen from './src/screens/OcorrenciaDetalhe/OcorrenciaDetalheScreen';
 import RelatorioDetalheScreen from './src/screens/RelatorioDetalhe/RelatorioDetalheScreen';
 import AnaliseDetalheScreen from './src/screens/AnaliseDetalhe/AnaliseDetalheScreen';
+import NovaAnaliseScreen from './src/screens/NovaAnalise/NovaAnaliseScreen';
 
 export type RootStackParamList = {
   Login:              undefined;
   Cadastro:           undefined;
   Home:               { usuario: UsuarioResponse };
+  
   Alertas:            undefined;
   AlertaDetalhe:      { idAlerta: number };
+
   Regioes:            undefined;
   RegiaoDetalhe:      { idRegiao: number };
+
   Ocorrencias:        undefined;
   NovaOcorrencia:     undefined;
   OcorrenciaDetalhe:  { idOcorrencia: number };
+
   Analises:           undefined;
   AnaliseDetalhe:     { idAnalise: number };
+  NovaAnalise:  undefined;   
+
   ImagensSatelitais:  undefined;
+  Satelites:          undefined;
+
   Perfil:             { usuario: UsuarioResponse };
   EditarPerfil:       { usuario: UsuarioResponse };
-  Satelites:          undefined;
+ 
   Relatorios:         { usuarioId: number };
   NovoRelatorio:      { usuarioId: number };
   RelatorioDetalhe:   { idRelatorio: number };
+
   OrgaosAmbientais:   undefined;
 };
 
@@ -75,7 +85,8 @@ export default function App() {
 
         <Stack.Screen name="Analises"      component={AnalisesScreen} />
         <Stack.Screen name="AnaliseDetalhe"   component={AnaliseDetalheScreen} />
-
+        <Stack.Screen name="NovaAnalise"    component={NovaAnaliseScreen} />
+        
         <Stack.Screen name="Perfil"       component={PerfilScreen} />
         <Stack.Screen name="EditarPerfil" component={EditarPerfilScreen} />
 

@@ -171,7 +171,6 @@ export default function AnalisesScreen({ navigation }: Props) {
     .reduce((acc, a) => acc + a.areaDesmatadaKm2, 0)
     .toFixed(1);
 
-  // ── carbono total ───────────────────
   const carbonoTotalTon = analises.reduce((acc, a) => acc + a.areaDesmatadaKm2, 0) * 15000;
 
   return (
@@ -294,6 +293,15 @@ export default function AnalisesScreen({ navigation }: Props) {
           ListFooterComponent={<Footer />}
         />
       )}
+
+      {/* ── FAB ── */}
+      <TouchableOpacity
+        style={styles.fab}
+        activeOpacity={0.85}
+        onPress={() => navigation.navigate('NovaAnalise')}
+      >
+        <Ionicons name="add" size={28} color={colors.textOnDark} />
+      </TouchableOpacity>
     </View>
   );
 }
@@ -302,7 +310,7 @@ export default function AnalisesScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   root:               { flex: 1, backgroundColor: colors.background },
   header: {
-    backgroundColor: colors.primaryDark,
+    backgroundColor: colors.primary,
     paddingTop: space.xxl,
     paddingBottom: space.lg,
     paddingHorizontal: layout.screenPaddingH,
@@ -373,7 +381,7 @@ const styles = StyleSheet.create({
   resumoValor: {
     fontSize: typography.h4.fontSize,
     fontWeight: '800',
-    color: colors.primaryDark,
+    color: colors.primary,
   },
   resumoLabel: {
     fontSize: typography.caption.fontSize,
@@ -382,6 +390,19 @@ const styles = StyleSheet.create({
     marginTop: 2,
     textAlign: 'center',
   },
+  fab: {
+  position: 'absolute',
+  bottom: space.xl + 16,
+  right: layout.screenPaddingH,
+  width: 56,
+  height: 56,
+  borderRadius: radius.full,
+  backgroundColor: colors.primary,
+  alignItems: 'center',
+  justifyContent: 'center',
+  zIndex: 10,
+  ...shadows.lg,
+},
   carbonoResumoCard: {
     marginHorizontal: layout.screenPaddingH,
     marginBottom: space.xs,
@@ -466,7 +487,7 @@ const styles = StyleSheet.create({
     marginTop: space.sm,
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
-    backgroundColor: colors.primaryDark,
+    backgroundColor: colors.primary,
     borderRadius: radius.lg,
   },
   btnRecarregarText: { fontSize: typography.button.fontSize, fontWeight: typography.button.fontWeight, color: colors.textOnDark },

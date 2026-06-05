@@ -213,8 +213,17 @@ export const analiseService = {
   buscarPorId: async (id: number): Promise<AnaliseResponse> => {
     return get<AnaliseResponse>(`/analises/${id}`);
   },
-};
 
+  criar: async (body: {
+    dataAnalise:        string;
+    areaDesmatadaKm2:   number;
+    percentualVariacao: number;
+    statusAlerta:       string;
+    imagemSatelitalId:  number;
+  }): Promise<AnaliseResponse> => {
+    return post<typeof body, AnaliseResponse>('/analises', body);
+  },
+};
 // ─────────────────────────────────────────────
 //  ALERTAS
 // ─────────────────────────────────────────────

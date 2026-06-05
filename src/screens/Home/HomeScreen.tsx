@@ -44,6 +44,15 @@ function dataAtual(): string {
   });
 }
 
+// ── formata toneladas de carbono ────────
+function formatarCarbono(toneladas: number): string {
+  if (toneladas >= 1_000_000)
+    return (toneladas / 1_000_000).toFixed(2) + ' Mt CO₂';
+  if (toneladas >= 1_000)
+    return (toneladas / 1_000).toFixed(1) + ' kt CO₂';
+  return toneladas.toLocaleString('pt-BR') + ' t CO₂';
+}
+
 // ─── tipos locais ────────────────────────────
 interface StatCardProps {
   icon: IoniconName;
@@ -51,13 +60,6 @@ interface StatCardProps {
   value: string | number;
   accentColor: string;
   onPress?: () => void;
-}
-
-interface AcaoRapida {
-  icon: IoniconName;
-  label: string;
-  bg: string;
-  rota?: keyof RootStackParamList;
 }
 
 // ─── componentes internos ────────────────────
@@ -110,6 +112,8 @@ export default function HomeScreen({ navigation, route }: Props) {
   const [ocorrencias, setOcorrencias] = useState<OcorrenciaResponse[]>([]);
   const [regioes, setRegioes]         = useState<RegiaoResponse[]>([]);
   const [loading, setLoading]         = useState(true);
+  const [carbonoTotal, setCarbonoTotal] = useState(0);
+  const [areaTotal, setAreaTotal]       = useState(0);
 
   useEffect(() => {
     async function carregar() {
@@ -122,8 +126,16 @@ export default function HomeScreen({ navigation, route }: Props) {
         setAlertas(dadosAlertas);
         setOcorrencias(dadosOcorrencias);
         setRegioes(dadosRegioes);
+
+        // ── calcular carbono a partir das ocorrências ──
+        const km2Total = dadosOcorrencias.reduce(
+          (acc: number, o: OcorrenciaResponse) => acc + (o.areaEstimadaKm2 || 0),
+          0
+        );
+        setAreaTotal(km2Total);
+        setCarbonoTotal(km2Total * 15000); // 1 km² = 100ha × 150 tC/ha
       } catch (e) {
-        // silencioso — mostra dados vazios
+        // mostra dados vazios
       } finally {
         setLoading(false);
       }
@@ -142,7 +154,7 @@ export default function HomeScreen({ navigation, route }: Props) {
     { icon: 'analytics-outline', label: 'Alertas Total',    value: alertas.length,     accentColor: colors.primaryLight },
   ];
 
-  const alertasRecentes  = alertas.slice(0, 3);
+  const alertasRecentes     = alertas.slice(0, 3);
   const ocorrenciasRecentes = ocorrencias.slice(0, 2);
 
   return (
@@ -155,14 +167,12 @@ export default function HomeScreen({ navigation, route }: Props) {
         <View style={styles.banner}>
           <View style={styles.bannerTop}>
             <View>
-              {/*  Usar o nome do usuário logado */}
               <Text style={styles.bannerGreeting}>
                 Olá, {usuario.nome.split(' ')[0]}
               </Text>
               <Text style={styles.bannerDate}>{dataAtual()}</Text>
             </View>
 
-            {/* Botão de perfil navega para PerfilScreen */}
             <TouchableOpacity
               style={styles.avatarBtn}
               onPress={() => navigation.navigate('Perfil', { usuario })}
@@ -194,11 +204,34 @@ export default function HomeScreen({ navigation, route }: Props) {
             <ActivityIndicator size="small" color={colors.primary} />
           </View>
         ) : (
-          <View style={styles.statsGrid}>
-            {STATS.map((s) => (
-              <StatCard key={s.label} {...s} />
-            ))}
-          </View>
+          <>
+            <View style={styles.statsGrid}>
+              {STATS.map((s) => (
+                <StatCard key={s.label} {...s} />
+              ))}
+            </View>
+
+            {/* ── Card de carbono estimado (full width) ── */}
+            <View style={styles.carbonoCard}>
+              <View style={styles.carbonoLeft}>
+                <View style={styles.carbonoIconWrap}>
+                  <Ionicons name="leaf" size={22} color={colors.success} />
+                </View>
+                <View style={styles.carbonoTexts}>
+                  <Text style={styles.carbonoLabel}>CO₂ estimado liberado</Text>
+                  <Text style={styles.carbonoValue}>
+                    {formatarCarbono(carbonoTotal)}
+                  </Text>
+                  <Text style={styles.carbonoSub}>
+                    {areaTotal.toFixed(1)} km² monitorados · Ref. INPE (150 tC/ha)
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.carbonoBadge}>
+                <Ionicons name="trending-up" size={16} color={colors.success} />
+              </View>
+            </View>
+          </>
         )}
 
         {/* ── Alertas recentes ── */}
@@ -432,6 +465,62 @@ const styles = StyleSheet.create({
     fontSize: typography.caption.fontSize,
     fontWeight: typography.caption.fontWeight,
     color: colors.textSecondary,
+  },
+  carbonoCard: {
+    marginHorizontal: layout.screenPaddingH,
+    marginTop: space.sm,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.success,
+    padding: space.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    ...shadows.sm,
+  },
+  carbonoLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: space.sm,
+    flex: 1,
+  },
+  carbonoIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.sm,
+    backgroundColor: colors.success + '22',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  carbonoTexts: {
+    flex: 1,
+    rowGap: 2,
+  },
+  carbonoLabel: {
+    fontSize: typography.caption.fontSize,
+    fontWeight: typography.caption.fontWeight,
+    color: colors.textSecondary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+  },
+  carbonoValue: {
+    fontSize: typography.h3.fontSize,
+    fontWeight: '800',
+    color: colors.success,
+  },
+  carbonoSub: {
+    fontSize: 10,
+    color: colors.textMuted,
+    marginTop: 1,
+  },
+  carbonoBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: radius.full,
+    backgroundColor: colors.success + '22',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sectionHeader: {
     flexDirection: 'row',

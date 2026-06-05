@@ -31,6 +31,13 @@ function formatarData(data: string): string {
   return `${dia}/${mes}/${ano}`;
 }
 
+function formatarCarbono(areaKm2: number): string {
+  const toneladas = areaKm2 * 15000;
+  if (toneladas >= 1_000_000) return (toneladas / 1_000_000).toFixed(2) + ' Mt CO₂';
+  if (toneladas >= 1_000)     return (toneladas / 1_000).toFixed(1)     + ' kt CO₂';
+  return toneladas.toLocaleString('pt-BR') + ' t CO₂';
+}
+
 function InfoRow({
   icon,
   label,
@@ -123,8 +130,10 @@ export default function OcorrenciaDetalheScreen({ navigation, route }: Props) {
       ) : ocorrencia ? (
         <ScrollView showsVerticalScrollIndicator={false}>
 
-          {/* ── Área afetada destaque ── */}
+          {/* ── Cards de área e carbono ── */}
           <View style={styles.areaWrap}>
+
+            {/* Área estimada — original */}
             <View style={styles.areaCard}>
               <Ionicons name="expand-outline" size={32} color={colors.warning} />
               <View>
@@ -132,12 +141,28 @@ export default function OcorrenciaDetalheScreen({ navigation, route }: Props) {
                 <Text style={styles.areaLabel}>Área estimada afetada</Text>
               </View>
             </View>
+
+            {/* ── Card de carbono estimado ── */}
+            <View style={styles.carbonoCard}>
+              <View style={styles.carbonoIconWrap}>
+                <Ionicons name="leaf" size={28} color={colors.success} />
+              </View>
+              <View style={styles.carbonoContent}>
+                <Text style={styles.carbonoLabel}>CO₂ estimado liberado</Text>
+                <Text style={styles.carbonoValor}>
+                  {formatarCarbono(ocorrencia.areaEstimadaKm2)}
+                </Text>
+                <Text style={styles.carbonoSub}>
+                  Ref. INPE · 150 tC/ha · {(ocorrencia.areaEstimadaKm2 * 100).toLocaleString('pt-BR')} hectares
+                </Text>
+              </View>
+            </View>
+
           </View>
 
           {/* ── Informações da Ocorrência ── */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Informações da Ocorrência</Text>
-
             <InfoRow
               icon="calendar-outline"
               label="Data da ocorrência"
@@ -161,7 +186,6 @@ export default function OcorrenciaDetalheScreen({ navigation, route }: Props) {
           {/* ── Responsável ── */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Responsável</Text>
-
             <InfoRow
               icon="person-outline"
               label="Nome"
@@ -276,6 +300,7 @@ const styles = StyleSheet.create({
   areaWrap: {
     paddingHorizontal: layout.screenPaddingH,
     paddingTop: space.lg,
+    rowGap: space.sm,          // ← espaço entre os dois cards
   },
   areaCard: {
     backgroundColor: colors.warningBg,
@@ -296,6 +321,47 @@ const styles = StyleSheet.create({
     fontWeight: typography.caption.fontWeight,
     color: colors.textSecondary,
     marginTop: 2,
+  },
+  carbonoCard: {
+    backgroundColor: colors.success + '18',
+    borderRadius: radius.md,
+    padding: space.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    columnGap: space.md,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.success,
+    ...shadows.sm,
+  },
+  carbonoIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.sm,
+    backgroundColor: colors.success + '30',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
+  carbonoContent: {
+    flex: 1,
+    rowGap: 3,
+  },
+  carbonoLabel: {
+    fontSize: typography.caption.fontSize,
+    fontWeight: typography.caption.fontWeight,
+    color: colors.textSecondary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+  },
+  carbonoValor: {
+    fontSize: typography.h2.fontSize,
+    fontWeight: '800',
+    color: colors.success,
+  },
+  carbonoSub: {
+    fontSize: 10,
+    color: colors.textMuted,
+    marginTop: 1,
   },
   section: {
     paddingHorizontal: layout.screenPaddingH,

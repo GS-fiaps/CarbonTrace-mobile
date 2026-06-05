@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   header: {
-    backgroundColor: colors.primaryDark,
+    backgroundColor: colors.primary,
     paddingTop: space.xxl,
     paddingBottom: space.lg,
     paddingHorizontal: layout.screenPaddingH,
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
   resumoValor: {
     fontSize: typography.h4.fontSize,
     fontWeight: '800',
-    color: colors.primaryDark,
+    color: colors.primary,
   },
   resumoLabel: {
     fontSize: typography.caption.fontSize,
@@ -468,7 +468,7 @@ const styles = StyleSheet.create({
     marginTop: space.sm,
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
-    backgroundColor: colors.primaryDark,
+    backgroundColor: colors.primary,
     borderRadius: radius.lg,
   },
   btnRecarregarText: {

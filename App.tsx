@@ -23,6 +23,7 @@ import OcorrenciaDetalheScreen from './src/screens/OcorrenciaDetalhe/OcorrenciaD
 import RelatorioDetalheScreen from './src/screens/RelatorioDetalhe/RelatorioDetalheScreen';
 import AnaliseDetalheScreen from './src/screens/AnaliseDetalhe/AnaliseDetalheScreen';
 import NovaAnaliseScreen from './src/screens/NovaAnalise/NovaAnaliseScreen';
+import NovoAlertaScreen from './src/screens/NovoAlerta/NovoAlertaScreen';
 
 export type RootStackParamList = {
   Login:              undefined;
@@ -31,6 +32,7 @@ export type RootStackParamList = {
   
   Alertas:            undefined;
   AlertaDetalhe:      { idAlerta: number };
+  NovoAlerta:         undefined;
 
   Regioes:            undefined;
   RegiaoDetalhe:      { idRegiao: number };
@@ -72,6 +74,7 @@ export default function App() {
 
         <Stack.Screen name="Alertas"       component={AlertasScreen} />
         <Stack.Screen name="AlertaDetalhe" component={AlertaDetalheScreen} />
+        <Stack.Screen name="NovoAlerta"    component={NovoAlertaScreen} />
 
         <Stack.Screen name="Satelites"        component={SatelitesScreen} />
         <Stack.Screen name="ImagensSatelitais" component={ImagensSatelitaisScreen} />

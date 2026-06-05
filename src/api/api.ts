@@ -236,6 +236,15 @@ export const alertaService = {
   buscarPorId: async (id: number): Promise<AlertaResponse> => {
     return get<AlertaResponse>(`/alertas/${id}`);
   },
+  
+  criar: async (body: {
+  descricao:        string;
+  nivelCriticidade: string;
+  analiseId:        number;
+  dataEmissao:      string;
+}): Promise<AlertaResponse> => {
+  return post<typeof body, AlertaResponse>('/alertas', body);
+},
 };
 
 // ─────────────────────────────────────────────

@@ -233,7 +233,16 @@ export default function AlertasScreen({ navigation }: Props) {
           ListFooterComponent={<Footer />}
         />
       )}
+      {/* ── FAB Novo Alerta ── */}
+      <TouchableOpacity
+        style={styles.fab}
+        activeOpacity={0.85}
+        onPress={() => navigation.navigate('NovoAlerta')}
+      >
+        <Ionicons name="add" size={28} color={colors.textOnDark} />
+      </TouchableOpacity>
     </View>
+    
   );
 }
 
@@ -395,4 +404,17 @@ const styles = StyleSheet.create({
     fontWeight: typography.button.fontWeight,
     color: colors.textOnDark,
   },
+  fab: {
+  position: 'absolute',
+  bottom: space.xl + 16,
+  right: layout.screenPaddingH,
+  width: 56,
+  height: 56,
+  borderRadius: radius.full,
+  backgroundColor: colors.primary,
+  alignItems: 'center',
+  justifyContent: 'center',
+  zIndex: 10,
+  ...shadows.lg,
+},
 });

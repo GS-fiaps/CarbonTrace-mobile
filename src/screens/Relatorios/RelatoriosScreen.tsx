@@ -119,15 +119,11 @@ export default function RelatoriosScreen({ navigation, route }: Props) {
             }
           </Text>
         </View>
-
-        <TouchableOpacity
-          style={styles.addBtn}
-          onPress={() => navigation.navigate('NovoRelatorio', { usuarioId: usuarioId ?? 1 })}
-        >
-          <Ionicons name="add" size={22} color={colors.textOnDark} />
-        </TouchableOpacity>
+          
+        <View style={styles.headerIcon}>
+          <Ionicons name="document-text-outline" size={22} color={colors.textOnDark} />
+        </View>
       </View>
-
       {/* ── Resumo ── */}
       {!loading && !erro && (
         <View style={styles.resumoRow}>
@@ -226,6 +222,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     borderBottomLeftRadius: radius['2xl'],
     borderBottomRightRadius: radius['2xl'],
+  },
+  headerIcon: {
+  width: 36,
+  height: 36,
+  borderRadius: radius.full,
+  backgroundColor: colors.primaryLight,
+  alignItems: 'center',
+  justifyContent: 'center',
   },
   backBtn: {
     width: 36,

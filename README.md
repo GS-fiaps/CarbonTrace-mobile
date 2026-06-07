@@ -249,10 +249,8 @@ Senha:  senha123
 
 | Recurso | Link |
 |---|---|
-| Repositório GitHub Mobile | 🔜 Adicionar link |
 | API Java (Railway) | https://carbontrace-api-production.up.railway.app |
-| Vídeo Demonstração | 🔜 Em breve |
-| Vídeo Pitch | 🔜 Em breve |
+| Vídeo Demonstração |  https://youtu.be/9-dTv0wAZ7A |
 
 ---
 
